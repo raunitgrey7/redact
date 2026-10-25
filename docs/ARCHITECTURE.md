@@ -40,12 +40,12 @@ character offsets into the original text, so nothing is ever re-tokenised or re-
 | `redact.detectors.crf` | Feature extraction, BIO projection, training with name anonymisation, Viterbi spans and marginal candidates. |
 | `redact.detectors.spacy_ner` | Optional spaCy wrapper mapping PERSON, GPE/LOC and digit-bearing DATE entities. |
 | `redact.ensemble` | Candidate fusion, thresholds, overlap resolution, threshold tuning. |
-| `redact.strict` | Safe vocabulary, strict-mode catch-all rules, span growth. |
+| `redact.strict` | Safe vocabulary from clean training notes, allowlist catch-all rules, span snapping and growth over OCR fragments. |
 | `redact.surrogate` | Deterministic format-preserving surrogates and date shifting. |
 | `redact.pipeline` | `Redactor`: detect, fuse, replace; artefact loading with graceful degradation. |
 | `redact.metrics` | Strict and relaxed P/R/F1, leakage, over-redaction, category confusion. |
 | `redact.train` | Trains the CRF, builds the safe vocabulary, tunes thresholds, writes `models/`. |
-| `redact.bench` | Evaluates every system on the test split, measures throughput and surrogates, writes `benchmarks/`, enforces gates. |
+| `redact.bench` | Evaluates every system on the test split and on a never-inspected fresh-seed corpus, measures throughput and surrogates, writes `benchmarks/`, enforces gates. |
 | `redact.api.*` | FastAPI app, schemas, Prometheus metrics, request ids, auth, streaming, dashboard. |
 | `redact.audit` | Hash-chained JSONL audit log. |
 | `redact.cli` | `redact detect|redact|generate|train|bench|serve`. |
@@ -73,7 +73,10 @@ character offsets into the original text, so nothing is ever re-tokenised or re-
    per-patient table so "Rajesh Kumar Sharma", "Sharma" and "SHARMA, RAJESH" stay consistent. Dates
    are parsed in their style, shifted by the patient's signed offset (30 to 365 days) and rendered in
    the same style, so intervals survive. Identifiers keep letters and separators, redraw digits and
-   get a fresh valid check digit. Unparseable dates fall back to `[DATE]`.
+   get a fresh valid check digit. Unparseable dates fall back to `[DATE]`. Before shifting, the
+   engine infers the note's numeric date convention from its unambiguous dates (a part above 12), so
+   `03/05/2024` in a month-first note is shifted as 5 March; with no evidence it uses
+   `REDACT_DAY_FIRST`.
 5. **Serving.** The API loads the `Redactor` once per process. `/v1/redact` processes a batch;
    `/v1/redact/stream` reads NDJSON from the request body and writes one NDJSON result per note as
    soon as it is ready. Each request carries an `X-Request-ID`, emits one structured JSON log line

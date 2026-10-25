@@ -1,0 +1,2760 @@
+{
+  "meta": {
+    "redact_version": "0.1.0",
+    "generated_at": "2026-10-25T03:57:37+00:00",
+    "python": "3.13.17",
+    "platform": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "seed": 42,
+    "n_patients": 800,
+    "corpus_file": "data/corpus_42_800_515baa892fdb.jsonl.gz",
+    "corpus": {
+      "train": {
+        "notes": 1499,
+        "patients": 480,
+        "chars": 1839837,
+        "spans": 30739,
+        "by_category": {
+          "ACCOUNT": 410,
+          "ADDRESS": 2379,
+          "AGE": 410,
+          "DATE": 8921,
+          "DEVICE": 819,
+          "EMAIL": 1255,
+          "HEALTH_PLAN": 831,
+          "IP": 180,
+          "LICENSE": 1407,
+          "MRN": 1379,
+          "NAME": 8590,
+          "NATIONAL_ID": 754,
+          "PHONE": 2692,
+          "URL": 372,
+          "VEHICLE": 340
+        },
+        "by_format": {
+          "keyvalue": 452,
+          "ocr": 380,
+          "prose": 509,
+          "upper": 158
+        },
+        "by_note_type": {
+          "admission": 480,
+          "discharge": 363,
+          "letter": 164,
+          "progress": 218,
+          "radiology": 274
+        }
+      },
+      "dev": {
+        "notes": 492,
+        "patients": 160,
+        "chars": 604967,
+        "spans": 10167,
+        "by_category": {
+          "ACCOUNT": 128,
+          "ADDRESS": 772,
+          "AGE": 119,
+          "DATE": 2958,
+          "DEVICE": 258,
+          "EMAIL": 445,
+          "HEALTH_PLAN": 281,
+          "IP": 61,
+          "LICENSE": 451,
+          "MRN": 447,
+          "NAME": 2853,
+          "NATIONAL_ID": 254,
+          "PHONE": 908,
+          "URL": 122,
+          "VEHICLE": 110
+        },
+        "by_format": {
+          "keyvalue": 157,
+          "ocr": 102,
+          "prose": 170,
+          "upper": 63
+        },
+        "by_note_type": {
+          "admission": 160,
+          "discharge": 121,
+          "letter": 59,
+          "progress": 74,
+          "radiology": 78
+        }
+      },
+      "test": {
+        "notes": 478,
+        "patients": 160,
+        "chars": 598653,
+        "spans": 9925,
+        "by_category": {
+          "ACCOUNT": 138,
+          "ADDRESS": 736,
+          "AGE": 130,
+          "DATE": 2871,
+          "DEVICE": 280,
+          "EMAIL": 430,
+          "HEALTH_PLAN": 282,
+          "IP": 58,
+          "LICENSE": 418,
+          "MRN": 441,
+          "NAME": 2785,
+          "NATIONAL_ID": 221,
+          "PHONE": 862,
+          "URL": 142,
+          "VEHICLE": 131
+        },
+        "by_format": {
+          "keyvalue": 140,
+          "ocr": 116,
+          "prose": 165,
+          "upper": 57
+        },
+        "by_note_type": {
+          "admission": 160,
+          "discharge": 116,
+          "letter": 53,
+          "progress": 73,
+          "radiology": 76
+        }
+      }
+    },
+    "name_pools": {
+      "train": {
+        "first_indian": 117,
+        "first_western": 127,
+        "last_indian": 102,
+        "last_western": 173
+      },
+      "dev": {
+        "first_indian": 56,
+        "first_western": 47,
+        "last_indian": 36,
+        "last_western": 71
+      },
+      "test": {
+        "first_indian": 39,
+        "first_western": 59,
+        "last_indian": 23,
+        "last_western": 58
+      }
+    },
+    "detectors_default": [
+      "crf",
+      "rules"
+    ],
+    "detectors_loaded": [
+      "rules",
+      "crf",
+      "spacy"
+    ],
+    "crf": {
+      "n_notes": 1499,
+      "n_tokens": 422122,
+      "train_seconds": 60.65,
+      "max_iterations": 100,
+      "c1": 0.1,
+      "c2": 0.1
+    },
+    "safe_vocabulary_size": 1326,
+    "bench_seconds": 139.3,
+    "command": "uv run python -m redact.bench"
+  },
+  "systems": {
+    "rules": {
+      "strict": {
+        "micro": {
+          "tp": 9603,
+          "fp": 439,
+          "fn": 322,
+          "precision": 0.9563,
+          "recall": 0.9676,
+          "f1": 0.9619
+        },
+        "macro_f1": 0.9687,
+        "per_category": {
+          "NAME": {
+            "tp": 2712,
+            "fp": 176,
+            "fn": 73,
+            "precision": 0.9391,
+            "recall": 0.9738,
+            "f1": 0.9561
+          },
+          "ADDRESS": {
+            "tp": 584,
+            "fp": 245,
+            "fn": 152,
+            "precision": 0.7045,
+            "recall": 0.7935,
+            "f1": 0.7463
+          },
+          "DATE": {
+            "tp": 2839,
+            "fp": 10,
+            "fn": 32,
+            "precision": 0.9965,
+            "recall": 0.9889,
+            "f1": 0.9927
+          },
+          "AGE": {
+            "tp": 129,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9923,
+            "f1": 0.9961
+          },
+          "PHONE": {
+            "tp": 851,
+            "fp": 3,
+            "fn": 11,
+            "precision": 0.9965,
+            "recall": 0.9872,
+            "f1": 0.9918
+          },
+          "EMAIL": {
+            "tp": 423,
+            "fp": 2,
+            "fn": 7,
+            "precision": 0.9953,
+            "recall": 0.9837,
+            "f1": 0.9895
+          },
+          "NATIONAL_ID": {
+            "tp": 220,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9955,
+            "recall": 0.9955,
+            "f1": 0.9955
+          },
+          "MRN": {
+            "tp": 434,
+            "fp": 0,
+            "fn": 7,
+            "precision": 1.0,
+            "recall": 0.9841,
+            "f1": 0.992
+          },
+          "HEALTH_PLAN": {
+            "tp": 274,
+            "fp": 0,
+            "fn": 8,
+            "precision": 1.0,
+            "recall": 0.9716,
+            "f1": 0.9856
+          },
+          "ACCOUNT": {
+            "tp": 136,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9855,
+            "f1": 0.9927
+          },
+          "LICENSE": {
+            "tp": 409,
+            "fp": 0,
+            "fn": 9,
+            "precision": 1.0,
+            "recall": 0.9785,
+            "f1": 0.9891
+          },
+          "VEHICLE": {
+            "tp": 127,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.9695,
+            "f1": 0.9845
+          },
+          "DEVICE": {
+            "tp": 276,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.9857,
+            "f1": 0.9928
+          },
+          "URL": {
+            "tp": 136,
+            "fp": 2,
+            "fn": 6,
+            "precision": 0.9855,
+            "recall": 0.9577,
+            "f1": 0.9714
+          },
+          "IP": {
+            "tp": 53,
+            "fp": 0,
+            "fn": 5,
+            "precision": 1.0,
+            "recall": 0.9138,
+            "f1": 0.955
+          }
+        }
+      },
+      "relaxed": {
+        "micro": {
+          "tp": 9779,
+          "fp": 261,
+          "fn": 146,
+          "precision": 0.974,
+          "recall": 0.9853,
+          "f1": 0.9796
+        },
+        "macro_f1": 0.9818,
+        "per_category": {
+          "NAME": {
+            "tp": 2750,
+            "fp": 138,
+            "fn": 35,
+            "precision": 0.9522,
+            "recall": 0.9874,
+            "f1": 0.9695
+          },
+          "ADDRESS": {
+            "tp": 707,
+            "fp": 120,
+            "fn": 29,
+            "precision": 0.8549,
+            "recall": 0.9606,
+            "f1": 0.9047
+          },
+          "DATE": {
+            "tp": 2849,
+            "fp": 0,
+            "fn": 22,
+            "precision": 1.0,
+            "recall": 0.9923,
+            "f1": 0.9962
+          },
+          "AGE": {
+            "tp": 129,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9923,
+            "f1": 0.9961
+          },
+          "PHONE": {
+            "tp": 852,
+            "fp": 2,
+            "fn": 10,
+            "precision": 0.9977,
+            "recall": 0.9884,
+            "f1": 0.993
+          },
+          "EMAIL": {
+            "tp": 425,
+            "fp": 0,
+            "fn": 5,
+            "precision": 1.0,
+            "recall": 0.9884,
+            "f1": 0.9942
+          },
+          "NATIONAL_ID": {
+            "tp": 220,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9955,
+            "recall": 0.9955,
+            "f1": 0.9955
+          },
+          "MRN": {
+            "tp": 434,
+            "fp": 0,
+            "fn": 7,
+            "precision": 1.0,
+            "recall": 0.9841,
+            "f1": 0.992
+          },
+          "HEALTH_PLAN": {
+            "tp": 274,
+            "fp": 0,
+            "fn": 8,
+            "precision": 1.0,
+            "recall": 0.9716,
+            "f1": 0.9856
+          },
+          "ACCOUNT": {
+            "tp": 136,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9855,
+            "f1": 0.9927
+          },
+          "LICENSE": {
+            "tp": 409,
+            "fp": 0,
+            "fn": 9,
+            "precision": 1.0,
+            "recall": 0.9785,
+            "f1": 0.9891
+          },
+          "VEHICLE": {
+            "tp": 127,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.9695,
+            "f1": 0.9845
+          },
+          "DEVICE": {
+            "tp": 276,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.9857,
+            "f1": 0.9928
+          },
+          "URL": {
+            "tp": 138,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.9718,
+            "f1": 0.9857
+          },
+          "IP": {
+            "tp": 53,
+            "fp": 0,
+            "fn": 5,
+            "precision": 1.0,
+            "recall": 0.9138,
+            "f1": 0.955
+          }
+        }
+      },
+      "leakage": {
+        "gold_spans": 9925,
+        "leaked_spans": 211,
+        "span_rate": 0.021259,
+        "char_rate": 0.019983,
+        "notes": 478,
+        "leaked_notes": 120,
+        "note_rate": 0.251046
+      },
+      "over_redaction": {
+        "non_phi_tokens": 99662,
+        "over_redacted_tokens": 773,
+        "token_rate": 0.007756
+      },
+      "category_confusions": 1,
+      "leakage_by_category": {
+        "NAME": 67,
+        "ADDRESS": 48,
+        "DATE": 32,
+        "AGE": 0,
+        "PHONE": 11,
+        "EMAIL": 7,
+        "NATIONAL_ID": 1,
+        "MRN": 7,
+        "HEALTH_PLAN": 8,
+        "ACCOUNT": 2,
+        "LICENSE": 9,
+        "VEHICLE": 4,
+        "DEVICE": 4,
+        "URL": 6,
+        "IP": 5
+      },
+      "thresholds": {
+        "NAME": 0.75,
+        "ADDRESS": 0.5,
+        "DATE": 0.5,
+        "AGE": 0.5,
+        "PHONE": 0.5,
+        "EMAIL": 0.5,
+        "NATIONAL_ID": 0.5,
+        "MRN": 0.5,
+        "HEALTH_PLAN": 0.5,
+        "ACCOUNT": 0.5,
+        "LICENSE": 0.5,
+        "VEHICLE": 0.5,
+        "DEVICE": 0.5,
+        "URL": 0.5,
+        "IP": 0.5,
+        "OTHER_ID": 0.5
+      }
+    },
+    "crf": {
+      "strict": {
+        "micro": {
+          "tp": 8669,
+          "fp": 12,
+          "fn": 1256,
+          "precision": 0.9986,
+          "recall": 0.8735,
+          "f1": 0.9318
+        },
+        "macro_f1": 0.9784,
+        "per_category": {
+          "NAME": {
+            "tp": 1550,
+            "fp": 3,
+            "fn": 1235,
+            "precision": 0.9981,
+            "recall": 0.5566,
+            "f1": 0.7146
+          },
+          "ADDRESS": {
+            "tp": 731,
+            "fp": 2,
+            "fn": 5,
+            "precision": 0.9973,
+            "recall": 0.9932,
+            "f1": 0.9952
+          },
+          "DATE": {
+            "tp": 2867,
+            "fp": 1,
+            "fn": 4,
+            "precision": 0.9997,
+            "recall": 0.9986,
+            "f1": 0.9991
+          },
+          "AGE": {
+            "tp": 128,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9846,
+            "f1": 0.9922
+          },
+          "PHONE": {
+            "tp": 861,
+            "fp": 3,
+            "fn": 1,
+            "precision": 0.9965,
+            "recall": 0.9988,
+            "f1": 0.9977
+          },
+          "EMAIL": {
+            "tp": 428,
+            "fp": 2,
+            "fn": 2,
+            "precision": 0.9953,
+            "recall": 0.9953,
+            "f1": 0.9953
+          },
+          "NATIONAL_ID": {
+            "tp": 219,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.991,
+            "f1": 0.9955
+          },
+          "MRN": {
+            "tp": 441,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "HEALTH_PLAN": {
+            "tp": 280,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9929,
+            "f1": 0.9964
+          },
+          "ACCOUNT": {
+            "tp": 136,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9855,
+            "f1": 0.9927
+          },
+          "LICENSE": {
+            "tp": 417,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9976,
+            "recall": 0.9976,
+            "f1": 0.9976
+          },
+          "VEHICLE": {
+            "tp": 131,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "DEVICE": {
+            "tp": 280,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "URL": {
+            "tp": 142,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "IP": {
+            "tp": 58,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "relaxed": {
+        "micro": {
+          "tp": 8680,
+          "fp": 2,
+          "fn": 1245,
+          "precision": 0.9998,
+          "recall": 0.8746,
+          "f1": 0.933
+        },
+        "macro_f1": 0.9793,
+        "per_category": {
+          "NAME": {
+            "tp": 1553,
+            "fp": 0,
+            "fn": 1232,
+            "precision": 1.0,
+            "recall": 0.5576,
+            "f1": 0.716
+          },
+          "ADDRESS": {
+            "tp": 733,
+            "fp": 0,
+            "fn": 3,
+            "precision": 1.0,
+            "recall": 0.9959,
+            "f1": 0.998
+          },
+          "DATE": {
+            "tp": 2869,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9993,
+            "f1": 0.9997
+          },
+          "AGE": {
+            "tp": 128,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9846,
+            "f1": 0.9922
+          },
+          "PHONE": {
+            "tp": 862,
+            "fp": 2,
+            "fn": 0,
+            "precision": 0.9977,
+            "recall": 1.0,
+            "f1": 0.9988
+          },
+          "EMAIL": {
+            "tp": 430,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "NATIONAL_ID": {
+            "tp": 219,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.991,
+            "f1": 0.9955
+          },
+          "MRN": {
+            "tp": 441,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "HEALTH_PLAN": {
+            "tp": 280,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9929,
+            "f1": 0.9964
+          },
+          "ACCOUNT": {
+            "tp": 136,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9855,
+            "f1": 0.9927
+          },
+          "LICENSE": {
+            "tp": 418,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "VEHICLE": {
+            "tp": 131,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "DEVICE": {
+            "tp": 280,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "URL": {
+            "tp": 142,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "IP": {
+            "tp": 58,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "leakage": {
+        "gold_spans": 9925,
+        "leaked_spans": 1251,
+        "span_rate": 0.126045,
+        "char_rate": 0.109279,
+        "notes": 478,
+        "leaked_notes": 438,
+        "note_rate": 0.916318
+      },
+      "over_redaction": {
+        "non_phi_tokens": 99662,
+        "over_redacted_tokens": 3,
+        "token_rate": 3e-05
+      },
+      "category_confusions": 2,
+      "leakage_by_category": {
+        "NAME": 1235,
+        "ADDRESS": 4,
+        "DATE": 2,
+        "AGE": 2,
+        "PHONE": 1,
+        "EMAIL": 2,
+        "NATIONAL_ID": 0,
+        "MRN": 0,
+        "HEALTH_PLAN": 2,
+        "ACCOUNT": 2,
+        "LICENSE": 1,
+        "VEHICLE": 0,
+        "DEVICE": 0,
+        "URL": 0,
+        "IP": 0
+      },
+      "thresholds": {
+        "NAME": 0.2,
+        "ADDRESS": 0.65,
+        "DATE": 0.75,
+        "AGE": 0.5,
+        "PHONE": 0.5,
+        "EMAIL": 0.5,
+        "NATIONAL_ID": 0.5,
+        "MRN": 0.2,
+        "HEALTH_PLAN": 0.5,
+        "ACCOUNT": 0.5,
+        "LICENSE": 0.6,
+        "VEHICLE": 0.5,
+        "DEVICE": 0.5,
+        "URL": 0.5,
+        "IP": 0.5,
+        "OTHER_ID": 0.5
+      }
+    },
+    "spacy": {
+      "strict": {
+        "micro": {
+          "tp": 3009,
+          "fp": 2596,
+          "fn": 6916,
+          "precision": 0.5368,
+          "recall": 0.3032,
+          "f1": 0.3875
+        },
+        "macro_f1": 0.0711,
+        "per_category": {
+          "NAME": {
+            "tp": 1807,
+            "fp": 2127,
+            "fn": 978,
+            "precision": 0.4593,
+            "recall": 0.6488,
+            "f1": 0.5379
+          },
+          "ADDRESS": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 736,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "DATE": {
+            "tp": 1202,
+            "fp": 469,
+            "fn": 1669,
+            "precision": 0.7193,
+            "recall": 0.4187,
+            "f1": 0.5293
+          },
+          "AGE": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 130,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "PHONE": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 862,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "EMAIL": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 430,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "NATIONAL_ID": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 221,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "MRN": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 441,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "HEALTH_PLAN": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 282,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "ACCOUNT": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 138,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "LICENSE": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 418,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "VEHICLE": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 131,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "DEVICE": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 280,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "URL": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 142,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "IP": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 58,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "relaxed": {
+        "micro": {
+          "tp": 3755,
+          "fp": 1809,
+          "fn": 6170,
+          "precision": 0.6749,
+          "recall": 0.3783,
+          "f1": 0.4849
+        },
+        "macro_f1": 0.0891,
+        "per_category": {
+          "NAME": {
+            "tp": 2252,
+            "fp": 1637,
+            "fn": 533,
+            "precision": 0.5791,
+            "recall": 0.8086,
+            "f1": 0.6749
+          },
+          "ADDRESS": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 736,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "DATE": {
+            "tp": 1503,
+            "fp": 172,
+            "fn": 1368,
+            "precision": 0.8973,
+            "recall": 0.5235,
+            "f1": 0.6612
+          },
+          "AGE": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 130,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "PHONE": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 862,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "EMAIL": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 430,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "NATIONAL_ID": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 221,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "MRN": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 441,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "HEALTH_PLAN": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 282,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "ACCOUNT": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 138,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "LICENSE": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 418,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "VEHICLE": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 131,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "DEVICE": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 280,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "URL": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 142,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "IP": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 58,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "leakage": {
+        "gold_spans": 9925,
+        "leaked_spans": 6298,
+        "span_rate": 0.634559,
+        "char_rate": 0.641997,
+        "notes": 478,
+        "leaked_notes": 478,
+        "note_rate": 1.0
+      },
+      "over_redaction": {
+        "non_phi_tokens": 99662,
+        "over_redacted_tokens": 2991,
+        "token_rate": 0.030011
+      },
+      "category_confusions": 253,
+      "leakage_by_category": {
+        "NAME": 722,
+        "ADDRESS": 698,
+        "DATE": 1554,
+        "AGE": 129,
+        "PHONE": 801,
+        "EMAIL": 417,
+        "NATIONAL_ID": 161,
+        "MRN": 435,
+        "HEALTH_PLAN": 267,
+        "ACCOUNT": 135,
+        "LICENSE": 405,
+        "VEHICLE": 112,
+        "DEVICE": 267,
+        "URL": 138,
+        "IP": 57
+      },
+      "thresholds": {
+        "NAME": 0.5,
+        "ADDRESS": 0.55,
+        "DATE": 0.5,
+        "AGE": 0.5,
+        "PHONE": 0.5,
+        "EMAIL": 0.5,
+        "NATIONAL_ID": 0.5,
+        "MRN": 0.5,
+        "HEALTH_PLAN": 0.5,
+        "ACCOUNT": 0.5,
+        "LICENSE": 0.5,
+        "VEHICLE": 0.5,
+        "DEVICE": 0.5,
+        "URL": 0.5,
+        "IP": 0.5,
+        "OTHER_ID": 0.5
+      }
+    },
+    "ensemble": {
+      "strict": {
+        "micro": {
+          "tp": 9838,
+          "fp": 184,
+          "fn": 87,
+          "precision": 0.9816,
+          "recall": 0.9912,
+          "f1": 0.9864
+        },
+        "macro_f1": 0.9953,
+        "per_category": {
+          "NAME": {
+            "tp": 2718,
+            "fp": 172,
+            "fn": 67,
+            "precision": 0.9405,
+            "recall": 0.9759,
+            "f1": 0.9579
+          },
+          "ADDRESS": {
+            "tp": 728,
+            "fp": 4,
+            "fn": 8,
+            "precision": 0.9945,
+            "recall": 0.9891,
+            "f1": 0.9918
+          },
+          "DATE": {
+            "tp": 2867,
+            "fp": 2,
+            "fn": 4,
+            "precision": 0.9993,
+            "recall": 0.9986,
+            "f1": 0.999
+          },
+          "AGE": {
+            "tp": 130,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "PHONE": {
+            "tp": 861,
+            "fp": 3,
+            "fn": 1,
+            "precision": 0.9965,
+            "recall": 0.9988,
+            "f1": 0.9977
+          },
+          "EMAIL": {
+            "tp": 428,
+            "fp": 2,
+            "fn": 2,
+            "precision": 0.9953,
+            "recall": 0.9953,
+            "f1": 0.9953
+          },
+          "NATIONAL_ID": {
+            "tp": 219,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.991,
+            "f1": 0.9955
+          },
+          "MRN": {
+            "tp": 441,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "HEALTH_PLAN": {
+            "tp": 281,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9965,
+            "f1": 0.9982
+          },
+          "ACCOUNT": {
+            "tp": 137,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9928,
+            "f1": 0.9964
+          },
+          "LICENSE": {
+            "tp": 417,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9976,
+            "recall": 0.9976,
+            "f1": 0.9976
+          },
+          "VEHICLE": {
+            "tp": 131,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "DEVICE": {
+            "tp": 280,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "URL": {
+            "tp": 142,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "IP": {
+            "tp": 58,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "relaxed": {
+        "micro": {
+          "tp": 9883,
+          "fp": 140,
+          "fn": 42,
+          "precision": 0.986,
+          "recall": 0.9958,
+          "f1": 0.9909
+        },
+        "macro_f1": 0.9971,
+        "per_category": {
+          "NAME": {
+            "tp": 2753,
+            "fp": 137,
+            "fn": 32,
+            "precision": 0.9526,
+            "recall": 0.9885,
+            "f1": 0.9702
+          },
+          "ADDRESS": {
+            "tp": 732,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.9946,
+            "f1": 0.9973
+          },
+          "DATE": {
+            "tp": 2869,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.9997,
+            "recall": 0.9993,
+            "f1": 0.9995
+          },
+          "AGE": {
+            "tp": 130,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "PHONE": {
+            "tp": 862,
+            "fp": 2,
+            "fn": 0,
+            "precision": 0.9977,
+            "recall": 1.0,
+            "f1": 0.9988
+          },
+          "EMAIL": {
+            "tp": 430,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "NATIONAL_ID": {
+            "tp": 219,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.991,
+            "f1": 0.9955
+          },
+          "MRN": {
+            "tp": 441,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "HEALTH_PLAN": {
+            "tp": 281,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9965,
+            "f1": 0.9982
+          },
+          "ACCOUNT": {
+            "tp": 137,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9928,
+            "f1": 0.9964
+          },
+          "LICENSE": {
+            "tp": 418,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "VEHICLE": {
+            "tp": 131,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "DEVICE": {
+            "tp": 280,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "URL": {
+            "tp": 142,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "IP": {
+            "tp": 58,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "leakage": {
+        "gold_spans": 9925,
+        "leaked_spans": 74,
+        "span_rate": 0.007456,
+        "char_rate": 0.004635,
+        "notes": 478,
+        "leaked_notes": 57,
+        "note_rate": 0.119247
+      },
+      "over_redaction": {
+        "non_phi_tokens": 99662,
+        "over_redacted_tokens": 179,
+        "token_rate": 0.001796
+      },
+      "category_confusions": 2,
+      "leakage_by_category": {
+        "NAME": 61,
+        "ADDRESS": 5,
+        "DATE": 2,
+        "AGE": 0,
+        "PHONE": 1,
+        "EMAIL": 2,
+        "NATIONAL_ID": 0,
+        "MRN": 0,
+        "HEALTH_PLAN": 1,
+        "ACCOUNT": 1,
+        "LICENSE": 1,
+        "VEHICLE": 0,
+        "DEVICE": 0,
+        "URL": 0,
+        "IP": 0
+      },
+      "thresholds": {
+        "NAME": 0.75,
+        "ADDRESS": 0.9,
+        "DATE": 0.5,
+        "AGE": 0.5,
+        "PHONE": 0.5,
+        "EMAIL": 0.5,
+        "NATIONAL_ID": 0.5,
+        "MRN": 0.7,
+        "HEALTH_PLAN": 0.5,
+        "ACCOUNT": 0.5,
+        "LICENSE": 0.6,
+        "VEHICLE": 0.5,
+        "DEVICE": 0.5,
+        "URL": 0.5,
+        "IP": 0.5,
+        "OTHER_ID": 0.5
+      }
+    },
+    "ensemble+spacy": {
+      "strict": {
+        "micro": {
+          "tp": 9836,
+          "fp": 184,
+          "fn": 89,
+          "precision": 0.9816,
+          "recall": 0.991,
+          "f1": 0.9863
+        },
+        "macro_f1": 0.9953,
+        "per_category": {
+          "NAME": {
+            "tp": 2718,
+            "fp": 173,
+            "fn": 67,
+            "precision": 0.9402,
+            "recall": 0.9759,
+            "f1": 0.9577
+          },
+          "ADDRESS": {
+            "tp": 730,
+            "fp": 4,
+            "fn": 6,
+            "precision": 0.9946,
+            "recall": 0.9918,
+            "f1": 0.9932
+          },
+          "DATE": {
+            "tp": 2863,
+            "fp": 1,
+            "fn": 8,
+            "precision": 0.9997,
+            "recall": 0.9972,
+            "f1": 0.9984
+          },
+          "AGE": {
+            "tp": 130,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "PHONE": {
+            "tp": 861,
+            "fp": 3,
+            "fn": 1,
+            "precision": 0.9965,
+            "recall": 0.9988,
+            "f1": 0.9977
+          },
+          "EMAIL": {
+            "tp": 428,
+            "fp": 2,
+            "fn": 2,
+            "precision": 0.9953,
+            "recall": 0.9953,
+            "f1": 0.9953
+          },
+          "NATIONAL_ID": {
+            "tp": 219,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.991,
+            "f1": 0.9955
+          },
+          "MRN": {
+            "tp": 441,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "HEALTH_PLAN": {
+            "tp": 281,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9965,
+            "f1": 0.9982
+          },
+          "ACCOUNT": {
+            "tp": 137,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9928,
+            "f1": 0.9964
+          },
+          "LICENSE": {
+            "tp": 417,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9976,
+            "recall": 0.9976,
+            "f1": 0.9976
+          },
+          "VEHICLE": {
+            "tp": 131,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "DEVICE": {
+            "tp": 280,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "URL": {
+            "tp": 142,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "IP": {
+            "tp": 58,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "relaxed": {
+        "micro": {
+          "tp": 9881,
+          "fp": 140,
+          "fn": 44,
+          "precision": 0.986,
+          "recall": 0.9956,
+          "f1": 0.9908
+        },
+        "macro_f1": 0.9971,
+        "per_category": {
+          "NAME": {
+            "tp": 2753,
+            "fp": 138,
+            "fn": 32,
+            "precision": 0.9523,
+            "recall": 0.9885,
+            "f1": 0.97
+          },
+          "ADDRESS": {
+            "tp": 734,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.9973,
+            "f1": 0.9986
+          },
+          "DATE": {
+            "tp": 2865,
+            "fp": 0,
+            "fn": 6,
+            "precision": 1.0,
+            "recall": 0.9979,
+            "f1": 0.999
+          },
+          "AGE": {
+            "tp": 130,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "PHONE": {
+            "tp": 862,
+            "fp": 2,
+            "fn": 0,
+            "precision": 0.9977,
+            "recall": 1.0,
+            "f1": 0.9988
+          },
+          "EMAIL": {
+            "tp": 430,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "NATIONAL_ID": {
+            "tp": 219,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.991,
+            "f1": 0.9955
+          },
+          "MRN": {
+            "tp": 441,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "HEALTH_PLAN": {
+            "tp": 281,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9965,
+            "f1": 0.9982
+          },
+          "ACCOUNT": {
+            "tp": 137,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9928,
+            "f1": 0.9964
+          },
+          "LICENSE": {
+            "tp": 418,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "VEHICLE": {
+            "tp": 131,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "DEVICE": {
+            "tp": 280,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "URL": {
+            "tp": 142,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "IP": {
+            "tp": 58,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "leakage": {
+        "gold_spans": 9925,
+        "leaked_spans": 76,
+        "span_rate": 0.007657,
+        "char_rate": 0.004812,
+        "notes": 478,
+        "leaked_notes": 61,
+        "note_rate": 0.127615
+      },
+      "over_redaction": {
+        "non_phi_tokens": 99662,
+        "over_redacted_tokens": 179,
+        "token_rate": 0.001796
+      },
+      "category_confusions": 2,
+      "leakage_by_category": {
+        "NAME": 61,
+        "ADDRESS": 3,
+        "DATE": 6,
+        "AGE": 0,
+        "PHONE": 1,
+        "EMAIL": 2,
+        "NATIONAL_ID": 0,
+        "MRN": 0,
+        "HEALTH_PLAN": 1,
+        "ACCOUNT": 1,
+        "LICENSE": 1,
+        "VEHICLE": 0,
+        "DEVICE": 0,
+        "URL": 0,
+        "IP": 0
+      },
+      "thresholds": {
+        "NAME": 0.8,
+        "ADDRESS": 0.75,
+        "DATE": 0.6,
+        "AGE": 0.5,
+        "PHONE": 0.5,
+        "EMAIL": 0.5,
+        "NATIONAL_ID": 0.5,
+        "MRN": 0.7,
+        "HEALTH_PLAN": 0.5,
+        "ACCOUNT": 0.5,
+        "LICENSE": 0.6,
+        "VEHICLE": 0.5,
+        "DEVICE": 0.5,
+        "URL": 0.5,
+        "IP": 0.5,
+        "OTHER_ID": 0.5
+      }
+    },
+    "ensemble_strict": {
+      "strict": {
+        "micro": {
+          "tp": 9132,
+          "fp": 1950,
+          "fn": 793,
+          "precision": 0.824,
+          "recall": 0.9201,
+          "f1": 0.8694
+        },
+        "macro_f1": 0.8717,
+        "per_category": {
+          "NAME": {
+            "tp": 2724,
+            "fp": 905,
+            "fn": 61,
+            "precision": 0.7506,
+            "recall": 0.9781,
+            "f1": 0.8494
+          },
+          "ADDRESS": {
+            "tp": 543,
+            "fp": 267,
+            "fn": 193,
+            "precision": 0.6704,
+            "recall": 0.7378,
+            "f1": 0.7025
+          },
+          "DATE": {
+            "tp": 2720,
+            "fp": 195,
+            "fn": 151,
+            "precision": 0.9331,
+            "recall": 0.9474,
+            "f1": 0.9402
+          },
+          "AGE": {
+            "tp": 117,
+            "fp": 4,
+            "fn": 13,
+            "precision": 0.9669,
+            "recall": 0.9,
+            "f1": 0.9323
+          },
+          "PHONE": {
+            "tp": 858,
+            "fp": 6,
+            "fn": 4,
+            "precision": 0.9931,
+            "recall": 0.9954,
+            "f1": 0.9942
+          },
+          "EMAIL": {
+            "tp": 295,
+            "fp": 135,
+            "fn": 135,
+            "precision": 0.686,
+            "recall": 0.686,
+            "f1": 0.686
+          },
+          "NATIONAL_ID": {
+            "tp": 219,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.991,
+            "f1": 0.9955
+          },
+          "MRN": {
+            "tp": 437,
+            "fp": 3,
+            "fn": 4,
+            "precision": 0.9932,
+            "recall": 0.9909,
+            "f1": 0.9921
+          },
+          "HEALTH_PLAN": {
+            "tp": 277,
+            "fp": 2,
+            "fn": 5,
+            "precision": 0.9928,
+            "recall": 0.9823,
+            "f1": 0.9875
+          },
+          "ACCOUNT": {
+            "tp": 137,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9928,
+            "f1": 0.9964
+          },
+          "LICENSE": {
+            "tp": 398,
+            "fp": 2,
+            "fn": 20,
+            "precision": 0.995,
+            "recall": 0.9522,
+            "f1": 0.9731
+          },
+          "VEHICLE": {
+            "tp": 127,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.9695,
+            "f1": 0.9845
+          },
+          "DEVICE": {
+            "tp": 187,
+            "fp": 3,
+            "fn": 93,
+            "precision": 0.9842,
+            "recall": 0.6679,
+            "f1": 0.7957
+          },
+          "URL": {
+            "tp": 35,
+            "fp": 107,
+            "fn": 107,
+            "precision": 0.2465,
+            "recall": 0.2465,
+            "f1": 0.2465
+          },
+          "IP": {
+            "tp": 58,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "OTHER_ID": {
+            "tp": 0,
+            "fp": 321,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "relaxed": {
+        "micro": {
+          "tp": 9718,
+          "fp": 1367,
+          "fn": 207,
+          "precision": 0.8767,
+          "recall": 0.9791,
+          "f1": 0.9251
+        },
+        "macro_f1": 0.9634,
+        "per_category": {
+          "NAME": {
+            "tp": 2774,
+            "fp": 855,
+            "fn": 11,
+            "precision": 0.7644,
+            "recall": 0.9961,
+            "f1": 0.865
+          },
+          "ADDRESS": {
+            "tp": 678,
+            "fp": 132,
+            "fn": 58,
+            "precision": 0.837,
+            "recall": 0.9212,
+            "f1": 0.8771
+          },
+          "DATE": {
+            "tp": 2861,
+            "fp": 56,
+            "fn": 10,
+            "precision": 0.9808,
+            "recall": 0.9965,
+            "f1": 0.9886
+          },
+          "AGE": {
+            "tp": 121,
+            "fp": 0,
+            "fn": 9,
+            "precision": 1.0,
+            "recall": 0.9308,
+            "f1": 0.9641
+          },
+          "PHONE": {
+            "tp": 861,
+            "fp": 3,
+            "fn": 1,
+            "precision": 0.9965,
+            "recall": 0.9988,
+            "f1": 0.9977
+          },
+          "EMAIL": {
+            "tp": 430,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "NATIONAL_ID": {
+            "tp": 219,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.991,
+            "f1": 0.9955
+          },
+          "MRN": {
+            "tp": 440,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9977,
+            "f1": 0.9989
+          },
+          "HEALTH_PLAN": {
+            "tp": 279,
+            "fp": 0,
+            "fn": 3,
+            "precision": 1.0,
+            "recall": 0.9894,
+            "f1": 0.9947
+          },
+          "ACCOUNT": {
+            "tp": 137,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9928,
+            "f1": 0.9964
+          },
+          "LICENSE": {
+            "tp": 400,
+            "fp": 0,
+            "fn": 18,
+            "precision": 1.0,
+            "recall": 0.9569,
+            "f1": 0.978
+          },
+          "VEHICLE": {
+            "tp": 127,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.9695,
+            "f1": 0.9845
+          },
+          "DEVICE": {
+            "tp": 191,
+            "fp": 0,
+            "fn": 89,
+            "precision": 1.0,
+            "recall": 0.6821,
+            "f1": 0.811
+          },
+          "URL": {
+            "tp": 142,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "IP": {
+            "tp": 58,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "OTHER_ID": {
+            "tp": 0,
+            "fp": 321,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "leakage": {
+        "gold_spans": 9925,
+        "leaked_spans": 0,
+        "span_rate": 0.0,
+        "char_rate": 0.0,
+        "notes": 478,
+        "leaked_notes": 0,
+        "note_rate": 0.0
+      },
+      "over_redaction": {
+        "non_phi_tokens": 99662,
+        "over_redacted_tokens": 3784,
+        "token_rate": 0.037968
+      },
+      "category_confusions": 207,
+      "leakage_by_category": {
+        "NAME": 0,
+        "ADDRESS": 0,
+        "DATE": 0,
+        "AGE": 0,
+        "PHONE": 0,
+        "EMAIL": 0,
+        "NATIONAL_ID": 0,
+        "MRN": 0,
+        "HEALTH_PLAN": 0,
+        "ACCOUNT": 0,
+        "LICENSE": 0,
+        "VEHICLE": 0,
+        "DEVICE": 0,
+        "URL": 0,
+        "IP": 0
+      },
+      "thresholds": {
+        "NAME": 0.2,
+        "ADDRESS": 0.2,
+        "DATE": 0.2,
+        "AGE": 0.2,
+        "PHONE": 0.2,
+        "EMAIL": 0.2,
+        "NATIONAL_ID": 0.2,
+        "MRN": 0.2,
+        "HEALTH_PLAN": 0.2,
+        "ACCOUNT": 0.2,
+        "LICENSE": 0.2,
+        "VEHICLE": 0.2,
+        "DEVICE": 0.2,
+        "URL": 0.2,
+        "IP": 0.2,
+        "OTHER_ID": 0.2
+      }
+    }
+  },
+  "throughput": {
+    "notes": 478,
+    "chars": 598653,
+    "runs": 3,
+    "rules_detect": {
+      "seconds": 0.78,
+      "notes_per_second": 612.85,
+      "chars_per_second": 767542.9
+    },
+    "crf_detect": {
+      "seconds": 1.507,
+      "notes_per_second": 317.11,
+      "chars_per_second": 397146.5
+    },
+    "ensemble_detect": {
+      "seconds": 2.283,
+      "notes_per_second": 209.4,
+      "chars_per_second": 262257.2
+    },
+    "ensemble_redact_surrogate": {
+      "seconds": 2.476,
+      "notes_per_second": 193.08,
+      "chars_per_second": 241811.9
+    },
+    "ensemble_strict_redact": {
+      "seconds": 3.076,
+      "notes_per_second": 155.38,
+      "chars_per_second": 194602.0
+    },
+    "ensemble_with_spacy_detect": {
+      "seconds": 11.477,
+      "notes_per_second": 41.65,
+      "chars_per_second": 52162.8
+    }
+  },
+  "surrogates": {
+    "date_spans": 2871,
+    "dates_shifted": 2841,
+    "dates_masked_unparseable": 30,
+    "shift_success_rate": 0.989551,
+    "interval_pairs": 2216,
+    "intervals_preserved": 2204,
+    "interval_preservation_rate": 0.994585,
+    "notes_with_numeric_dates": 236,
+    "date_order_inferred_correctly": 232,
+    "date_order_accuracy": 0.983051,
+    "distinct_values": 6529,
+    "consistent_values": 6529,
+    "consistency_rate": 1.0,
+    "patients_with_multiple_notes": 151
+  },
+  "fresh_seed": {
+    "seed": 20261025,
+    "notes": 495,
+    "spans": 10120,
+    "ensemble": {
+      "strict": {
+        "micro": {
+          "tp": 10026,
+          "fp": 184,
+          "fn": 94,
+          "precision": 0.982,
+          "recall": 0.9907,
+          "f1": 0.9863
+        },
+        "macro_f1": 0.9933,
+        "per_category": {
+          "NAME": {
+            "tp": 2760,
+            "fp": 168,
+            "fn": 60,
+            "precision": 0.9426,
+            "recall": 0.9787,
+            "f1": 0.9603
+          },
+          "ADDRESS": {
+            "tp": 776,
+            "fp": 2,
+            "fn": 9,
+            "precision": 0.9974,
+            "recall": 0.9885,
+            "f1": 0.993
+          },
+          "DATE": {
+            "tp": 2930,
+            "fp": 2,
+            "fn": 4,
+            "precision": 0.9993,
+            "recall": 0.9986,
+            "f1": 0.999
+          },
+          "AGE": {
+            "tp": 149,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9933,
+            "f1": 0.9967
+          },
+          "PHONE": {
+            "tp": 843,
+            "fp": 3,
+            "fn": 5,
+            "precision": 0.9965,
+            "recall": 0.9941,
+            "f1": 0.9953
+          },
+          "EMAIL": {
+            "tp": 399,
+            "fp": 5,
+            "fn": 5,
+            "precision": 0.9876,
+            "recall": 0.9876,
+            "f1": 0.9876
+          },
+          "NATIONAL_ID": {
+            "tp": 247,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "MRN": {
+            "tp": 447,
+            "fp": 2,
+            "fn": 2,
+            "precision": 0.9955,
+            "recall": 0.9955,
+            "f1": 0.9955
+          },
+          "HEALTH_PLAN": {
+            "tp": 256,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9961,
+            "f1": 0.9981
+          },
+          "ACCOUNT": {
+            "tp": 137,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "LICENSE": {
+            "tp": 471,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.9916,
+            "f1": 0.9958
+          },
+          "VEHICLE": {
+            "tp": 137,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "DEVICE": {
+            "tp": 290,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.9966,
+            "recall": 0.9932,
+            "f1": 0.9949
+          },
+          "URL": {
+            "tp": 126,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "IP": {
+            "tp": 58,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9831,
+            "recall": 0.9831,
+            "f1": 0.9831
+          }
+        }
+      },
+      "relaxed": {
+        "micro": {
+          "tp": 10073,
+          "fp": 139,
+          "fn": 47,
+          "precision": 0.9864,
+          "recall": 0.9954,
+          "f1": 0.9909
+        },
+        "macro_f1": 0.9968,
+        "per_category": {
+          "NAME": {
+            "tp": 2792,
+            "fp": 136,
+            "fn": 28,
+            "precision": 0.9536,
+            "recall": 0.9901,
+            "f1": 0.9715
+          },
+          "ADDRESS": {
+            "tp": 778,
+            "fp": 0,
+            "fn": 7,
+            "precision": 1.0,
+            "recall": 0.9911,
+            "f1": 0.9955
+          },
+          "DATE": {
+            "tp": 2931,
+            "fp": 1,
+            "fn": 3,
+            "precision": 0.9997,
+            "recall": 0.999,
+            "f1": 0.9993
+          },
+          "AGE": {
+            "tp": 149,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9933,
+            "f1": 0.9967
+          },
+          "PHONE": {
+            "tp": 847,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9988,
+            "recall": 0.9988,
+            "f1": 0.9988
+          },
+          "EMAIL": {
+            "tp": 404,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "NATIONAL_ID": {
+            "tp": 247,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "MRN": {
+            "tp": 448,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9978,
+            "recall": 0.9978,
+            "f1": 0.9978
+          },
+          "HEALTH_PLAN": {
+            "tp": 256,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9961,
+            "f1": 0.9981
+          },
+          "ACCOUNT": {
+            "tp": 137,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "LICENSE": {
+            "tp": 471,
+            "fp": 0,
+            "fn": 4,
+            "precision": 1.0,
+            "recall": 0.9916,
+            "f1": 0.9958
+          },
+          "VEHICLE": {
+            "tp": 137,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "DEVICE": {
+            "tp": 291,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9966,
+            "f1": 0.9983
+          },
+          "URL": {
+            "tp": 126,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "IP": {
+            "tp": 59,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        }
+      },
+      "leakage": {
+        "gold_spans": 10120,
+        "leaked_spans": 81,
+        "span_rate": 0.008004,
+        "char_rate": 0.004455,
+        "notes": 495,
+        "leaked_notes": 69,
+        "note_rate": 0.139394
+      },
+      "over_redaction": {
+        "non_phi_tokens": 101790,
+        "over_redacted_tokens": 174,
+        "token_rate": 0.001709
+      },
+      "category_confusions": 2,
+      "leakage_by_category": {
+        "NAME": 54,
+        "ADDRESS": 8,
+        "DATE": 4,
+        "AGE": 1,
+        "PHONE": 0,
+        "EMAIL": 5,
+        "NATIONAL_ID": 0,
+        "MRN": 2,
+        "HEALTH_PLAN": 1,
+        "ACCOUNT": 0,
+        "LICENSE": 3,
+        "VEHICLE": 0,
+        "DEVICE": 2,
+        "URL": 0,
+        "IP": 1
+      }
+    },
+    "ensemble_strict": {
+      "strict": {
+        "micro": {
+          "tp": 9331,
+          "fp": 2053,
+          "fn": 789,
+          "precision": 0.8197,
+          "recall": 0.922,
+          "f1": 0.8678
+        },
+        "macro_f1": 0.8703,
+        "per_category": {
+          "NAME": {
+            "tp": 2740,
+            "fp": 985,
+            "fn": 80,
+            "precision": 0.7356,
+            "recall": 0.9716,
+            "f1": 0.8373
+          },
+          "ADDRESS": {
+            "tp": 608,
+            "fp": 292,
+            "fn": 177,
+            "precision": 0.6756,
+            "recall": 0.7745,
+            "f1": 0.7217
+          },
+          "DATE": {
+            "tp": 2785,
+            "fp": 184,
+            "fn": 149,
+            "precision": 0.938,
+            "recall": 0.9492,
+            "f1": 0.9436
+          },
+          "AGE": {
+            "tp": 138,
+            "fp": 5,
+            "fn": 12,
+            "precision": 0.965,
+            "recall": 0.92,
+            "f1": 0.942
+          },
+          "PHONE": {
+            "tp": 839,
+            "fp": 8,
+            "fn": 9,
+            "precision": 0.9906,
+            "recall": 0.9894,
+            "f1": 0.99
+          },
+          "EMAIL": {
+            "tp": 276,
+            "fp": 129,
+            "fn": 128,
+            "precision": 0.6815,
+            "recall": 0.6832,
+            "f1": 0.6823
+          },
+          "NATIONAL_ID": {
+            "tp": 242,
+            "fp": 2,
+            "fn": 5,
+            "precision": 0.9918,
+            "recall": 0.9798,
+            "f1": 0.9857
+          },
+          "MRN": {
+            "tp": 443,
+            "fp": 5,
+            "fn": 6,
+            "precision": 0.9888,
+            "recall": 0.9866,
+            "f1": 0.9877
+          },
+          "HEALTH_PLAN": {
+            "tp": 253,
+            "fp": 4,
+            "fn": 4,
+            "precision": 0.9844,
+            "recall": 0.9844,
+            "f1": 0.9844
+          },
+          "ACCOUNT": {
+            "tp": 137,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "LICENSE": {
+            "tp": 444,
+            "fp": 3,
+            "fn": 31,
+            "precision": 0.9933,
+            "recall": 0.9347,
+            "f1": 0.9631
+          },
+          "VEHICLE": {
+            "tp": 133,
+            "fp": 1,
+            "fn": 4,
+            "precision": 0.9925,
+            "recall": 0.9708,
+            "f1": 0.9815
+          },
+          "DEVICE": {
+            "tp": 208,
+            "fp": 2,
+            "fn": 84,
+            "precision": 0.9905,
+            "recall": 0.7123,
+            "f1": 0.8287
+          },
+          "URL": {
+            "tp": 26,
+            "fp": 100,
+            "fn": 100,
+            "precision": 0.2063,
+            "recall": 0.2063,
+            "f1": 0.2063
+          },
+          "IP": {
+            "tp": 59,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "OTHER_ID": {
+            "tp": 0,
+            "fp": 333,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "relaxed": {
+        "micro": {
+          "tp": 9900,
+          "fp": 1486,
+          "fn": 220,
+          "precision": 0.8695,
+          "recall": 0.9783,
+          "f1": 0.9207
+        },
+        "macro_f1": 0.9636,
+        "per_category": {
+          "NAME": {
+            "tp": 2803,
+            "fp": 922,
+            "fn": 17,
+            "precision": 0.7525,
+            "recall": 0.994,
+            "f1": 0.8565
+          },
+          "ADDRESS": {
+            "tp": 729,
+            "fp": 171,
+            "fn": 56,
+            "precision": 0.81,
+            "recall": 0.9287,
+            "f1": 0.8653
+          },
+          "DATE": {
+            "tp": 2918,
+            "fp": 51,
+            "fn": 16,
+            "precision": 0.9828,
+            "recall": 0.9945,
+            "f1": 0.9886
+          },
+          "AGE": {
+            "tp": 142,
+            "fp": 1,
+            "fn": 8,
+            "precision": 0.993,
+            "recall": 0.9467,
+            "f1": 0.9693
+          },
+          "PHONE": {
+            "tp": 845,
+            "fp": 4,
+            "fn": 3,
+            "precision": 0.9953,
+            "recall": 0.9965,
+            "f1": 0.9959
+          },
+          "EMAIL": {
+            "tp": 404,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.9975,
+            "recall": 1.0,
+            "f1": 0.9988
+          },
+          "NATIONAL_ID": {
+            "tp": 244,
+            "fp": 0,
+            "fn": 3,
+            "precision": 1.0,
+            "recall": 0.9879,
+            "f1": 0.9939
+          },
+          "MRN": {
+            "tp": 447,
+            "fp": 1,
+            "fn": 2,
+            "precision": 0.9978,
+            "recall": 0.9955,
+            "f1": 0.9967
+          },
+          "HEALTH_PLAN": {
+            "tp": 256,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9961,
+            "recall": 0.9961,
+            "f1": 0.9961
+          },
+          "ACCOUNT": {
+            "tp": 137,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "LICENSE": {
+            "tp": 446,
+            "fp": 1,
+            "fn": 29,
+            "precision": 0.9978,
+            "recall": 0.9389,
+            "f1": 0.9675
+          },
+          "VEHICLE": {
+            "tp": 134,
+            "fp": 0,
+            "fn": 3,
+            "precision": 1.0,
+            "recall": 0.9781,
+            "f1": 0.9889
+          },
+          "DEVICE": {
+            "tp": 210,
+            "fp": 0,
+            "fn": 82,
+            "precision": 1.0,
+            "recall": 0.7192,
+            "f1": 0.8367
+          },
+          "URL": {
+            "tp": 126,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "IP": {
+            "tp": 59,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "OTHER_ID": {
+            "tp": 0,
+            "fp": 333,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "leakage": {
+        "gold_spans": 10120,
+        "leaked_spans": 5,
+        "span_rate": 0.000494,
+        "char_rate": 0.000107,
+        "notes": 495,
+        "leaked_notes": 5,
+        "note_rate": 0.010101
+      },
+      "over_redaction": {
+        "non_phi_tokens": 101790,
+        "over_redacted_tokens": 4045,
+        "token_rate": 0.039739
+      },
+      "category_confusions": 217,
+      "leakage_by_category": {
+        "NAME": 3,
+        "ADDRESS": 0,
+        "DATE": 1,
+        "AGE": 1,
+        "PHONE": 0,
+        "EMAIL": 0,
+        "NATIONAL_ID": 0,
+        "MRN": 0,
+        "HEALTH_PLAN": 0,
+        "ACCOUNT": 0,
+        "LICENSE": 0,
+        "VEHICLE": 0,
+        "DEVICE": 0,
+        "URL": 0,
+        "IP": 0
+      }
+    }
+  }
+}

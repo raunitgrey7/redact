@@ -8,8 +8,8 @@ uv run python -m redact.bench
 
 It builds (or loads from `data/`) the seeded corpus, trains the CRF if `models/` is missing, evaluates
 every system on the held-out test split, measures throughput and surrogate behaviour, and writes
-`benchmarks/results.json` and `benchmarks/RESULTS.md`. `--check` compares the results with the gates
-in `benchmarks/thresholds.json`, which is what CI runs. `--runs N` sets the number of timing passes
+`benchmarks/results.json` and `benchmarks/RESULTS.md`. `--check` compares the results with the 24
+gates in `benchmarks/thresholds.json`, which is what CI runs. `--runs N` sets the number of timing passes
 (median reported), `--seed` and `--n-patients` change the corpus.
 
 ## Dataset
@@ -31,7 +31,10 @@ generator is the dataset. Its design choices and why:
   A valid check digit lets the rules separate an identifier from a random digit run.
 - **Dates** are rendered in 17 styles (numeric with three separators and two year lengths, month
   names in full and abbreviated, ordinals, ISO, partial dates). Each note has a house style used 80
-  percent of the time and an alternative style for the rest. Bare years are frequent and are not PHI.
+  percent of the time and an alternative style for the rest, and one numeric convention: Indian notes
+  are day-first, Western notes month-first except one in five written day-first. The convention is
+  stored as gold metadata (`date_order`) so date shifting can be checked against the truth. Bare
+  years are frequent and are not PHI.
 - **Layouts.** Prose (35 percent), key-value headers (30 percent), upper-case legacy output (10
   percent) and OCR-like text (25 percent). The OCR layout applies per-character substitutions from the
   common confusion pairs (0/O, 1/l/I, 5/S, 8/B, 2/Z and letter pairs) at a rate of 1.5 percent,
@@ -71,9 +74,10 @@ they share the category and overlap by at least one character.
   split.
 - **Relaxed precision, recall, F1** with overlap matching. A gold span found by two overlapping
   predictions counts once; a prediction overlapping no gold span of its category is a false positive.
-- **Leakage (span rate)**: gold spans with at least one character not covered by any prediction of
-  any category, divided by gold spans. **Leakage (note rate)**: notes with at least one leaked span.
-  **Leakage (char rate)**: uncovered gold characters over gold characters. Category mistakes do not
+- **Leakage (span rate)**: gold spans with at least one non-whitespace character not covered by any
+  prediction of any category, divided by gold spans. Whitespace is excluded because it carries no PHI
+  and a surrogate keeps the original spacing. **Leakage (note rate)**: notes with at least one leaked span.
+  **Leakage (char rate)**: uncovered non-whitespace gold characters over non-whitespace gold characters. Category mistakes do not
   count as leakage because the text is still removed; they are reported separately as
   `category_confusions`.
 - **Over-redaction**: tokens outside every gold span that fall inside a prediction, divided by all
@@ -83,8 +87,11 @@ they share the category and overlap by at least one character.
   shipped ensemble (detect and detect plus surrogate replacement), strict mode, and the ensemble with
   spaCy when installed.
 - **Surrogates**, measured on gold spans so detector errors do not blur them: share of dates shifted
-  in their original style (the rest become `[DATE]`), share of consecutive date pairs whose interval is
-  preserved after shifting, and value-to-surrogate consistency across all notes of one patient.
+  in their original style (the rest become `[DATE]`); share of consecutive full-date pairs whose
+  interval is preserved, where originals and surrogates are both read in the note's true numeric
+  convention, so an interval only counts if a reader of that note would see it intact; how often the
+  engine infers a note's numeric convention correctly (notes with at least one numeric date); and
+  value-to-surrogate consistency across all notes of one patient.
 
 ## Systems compared
 
@@ -93,12 +100,28 @@ they share the category and overlap by at least one character.
 Single-detector systems get their own per-category thresholds tuned on the dev split, so each system
 is shown at its best operating point; the ensemble uses the thresholds saved by `make setup`.
 Thresholds are chosen by one pass of coordinate ascent over a 0.20 to 0.95 grid maximising strict
-micro-F1 on dev. The test split is never used for any tuning.
+micro-F1 on dev. No threshold or weight is fitted on the test split.
+
+Strict mode lowers every threshold to 0.2, adds CRF marginal candidates, and runs allowlist
+catch-alls (digit runs, upper-case codes, date-shaped and OCR-damaged month fragments, contact
+shapes, and every word of three or more letters or every capitalised word absent from the safe
+vocabulary built from clean training notes). Candidates are merged by union and accepted spans grow
+over adjacent OCR fragments.
+
+## Test-split contamination and the fresh corpus
+
+The rules and the strict-mode catch-alls were refined by reading the errors the system made on the
+seed 42 test split. No parameter was fitted there, but the rules were shaped by it, so the seed 42
+test numbers are optimistic. The benchmark therefore also generates a corpus with seed 20261025
+(`--fresh-seed`), which was created only for the final measurement and never inspected, and reports
+the shipped ensemble and strict mode on its test split. The detectors are not retrained for it; its
+test names are still unseen by training because the name split is a property of the name. Treat the
+fresh-corpus rows as the estimate for unseen notes from this generator.
 
 ## Reproducing
 
 ```
-make setup        # uv sync, corpus, CRF training, threshold tuning (about two to three minutes)
+make setup        # uv sync, corpus, CRF training, threshold tuning (1 min 35.5 s from scratch here)
 make bench        # evaluation, writes benchmarks/results.json and RESULTS.md, updates README.md
 make check        # the CI quality gate against benchmarks/thresholds.json
 ```
