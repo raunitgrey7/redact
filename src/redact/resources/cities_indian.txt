@@ -1,0 +1,125 @@
+New Delhi|Delhi|110
+Delhi|Delhi|110
+Mumbai|Maharashtra|400
+Bengaluru|Karnataka|560
+Bangalore|Karnataka|560
+Chennai|Tamil Nadu|600
+Hyderabad|Telangana|500
+Kolkata|West Bengal|700
+Pune|Maharashtra|411
+Ahmedabad|Gujarat|380
+Jaipur|Rajasthan|302
+Lucknow|Uttar Pradesh|226
+Kanpur|Uttar Pradesh|208
+Nagpur|Maharashtra|440
+Indore|Madhya Pradesh|452
+Bhopal|Madhya Pradesh|462
+Patna|Bihar|800
+Vadodara|Gujarat|390
+Surat|Gujarat|395
+Ludhiana|Punjab|141
+Agra|Uttar Pradesh|282
+Nashik|Maharashtra|422
+Meerut|Uttar Pradesh|250
+Rajkot|Gujarat|360
+Varanasi|Uttar Pradesh|221
+Srinagar|Jammu and Kashmir|190
+Amritsar|Punjab|143
+Prayagraj|Uttar Pradesh|211
+Ranchi|Jharkhand|834
+Jabalpur|Madhya Pradesh|482
+Gwalior|Madhya Pradesh|474
+Coimbatore|Tamil Nadu|641
+Vijayawada|Andhra Pradesh|520
+Madurai|Tamil Nadu|625
+Guwahati|Assam|781
+Chandigarh|Chandigarh|160
+Mysuru|Karnataka|570
+Thiruvananthapuram|Kerala|695
+Kochi|Kerala|682
+Kozhikode|Kerala|673
+Noida|Uttar Pradesh|201
+Gurugram|Haryana|122
+Gurgaon|Haryana|122
+Faridabad|Haryana|121
+Ghaziabad|Uttar Pradesh|201
+Dehradun|Uttarakhand|248
+Shimla|Himachal Pradesh|171
+Jodhpur|Rajasthan|342
+Udaipur|Rajasthan|313
+Raipur|Chhattisgarh|492
+Bhubaneswar|Odisha|751
+Cuttack|Odisha|753
+Visakhapatnam|Andhra Pradesh|530
+Mangaluru|Karnataka|575
+Hubballi|Karnataka|580
+Tiruchirappalli|Tamil Nadu|620
+Salem|Tamil Nadu|636
+Vellore|Tamil Nadu|632
+Jalandhar|Punjab|144
+Panipat|Haryana|132
+Karnal|Haryana|132
+Rohtak|Haryana|124
+Hisar|Haryana|125
+Ambala|Haryana|134
+Aligarh|Uttar Pradesh|202
+Bareilly|Uttar Pradesh|243
+Moradabad|Uttar Pradesh|244
+Gorakhpur|Uttar Pradesh|273
+Siliguri|West Bengal|734
+Durgapur|West Bengal|713
+Asansol|West Bengal|713
+Dhanbad|Jharkhand|826
+Jamshedpur|Jharkhand|831
+Bokaro|Jharkhand|827
+Bilaspur|Chhattisgarh|495
+Kota|Rajasthan|324
+Ajmer|Rajasthan|305
+Bikaner|Rajasthan|334
+Aurangabad|Maharashtra|431
+Solapur|Maharashtra|413
+Kolhapur|Maharashtra|416
+Thane|Maharashtra|400
+Navi Mumbai|Maharashtra|400
+Howrah|West Bengal|711
+Panaji|Goa|403
+Margao|Goa|403
+Tirupati|Andhra Pradesh|517
+Warangal|Telangana|506
+Nellore|Andhra Pradesh|524
+Belagavi|Karnataka|590
+Thrissur|Kerala|680
+Kollam|Kerala|691
+Kannur|Kerala|670
+Erode|Tamil Nadu|638
+Tirunelveli|Tamil Nadu|627
+Jammu|Jammu and Kashmir|180
+Haridwar|Uttarakhand|249
+Rishikesh|Uttarakhand|249
+Mathura|Uttar Pradesh|281
+Jhansi|Uttar Pradesh|284
+Ujjain|Madhya Pradesh|456
+Sagar|Madhya Pradesh|470
+Gaya|Bihar|823
+Muzaffarpur|Bihar|842
+Bhagalpur|Bihar|812
+Darbhanga|Bihar|846
+Rourkela|Odisha|769
+Sambalpur|Odisha|768
+Imphal|Manipur|795
+Shillong|Meghalaya|793
+Agartala|Tripura|799
+Aizawl|Mizoram|796
+Gangtok|Sikkim|737
+Itanagar|Arunachal Pradesh|791
+Kohima|Nagaland|797
+Dibrugarh|Assam|786
+Silchar|Assam|788
+Patiala|Punjab|147
+Bathinda|Punjab|151
+Mohali|Punjab|160
+Pathankot|Punjab|145
+Anand|Gujarat|388
+Bhavnagar|Gujarat|364
+Jamnagar|Gujarat|361
+Gandhinagar|Gujarat|382

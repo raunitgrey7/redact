@@ -1,0 +1,104 @@
+Boston|MA|021
+Cambridge|MA|021
+Worcester|MA|016
+Springfield|MA|011
+Lowell|MA|018
+New York|NY|100
+Brooklyn|NY|112
+Buffalo|NY|142
+Rochester|NY|146
+Albany|NY|122
+Chicago|IL|606
+Houston|TX|770
+Dallas|TX|752
+Austin|TX|787
+San Antonio|TX|782
+Phoenix|AZ|850
+Tucson|AZ|857
+Philadelphia|PA|191
+Pittsburgh|PA|152
+San Diego|CA|921
+Los Angeles|CA|900
+San Francisco|CA|941
+San Jose|CA|951
+Oakland|CA|946
+Sacramento|CA|958
+Seattle|WA|981
+Tacoma|WA|984
+Portland|OR|972
+Denver|CO|802
+Boulder|CO|803
+Atlanta|GA|303
+Miami|FL|331
+Orlando|FL|328
+Tampa|FL|336
+Jacksonville|FL|322
+Nashville|TN|372
+Memphis|TN|381
+Charlotte|NC|282
+Raleigh|NC|276
+Durham|NC|277
+Detroit|MI|482
+Ann Arbor|MI|481
+Minneapolis|MN|554
+St. Paul|MN|551
+St. Louis|MO|631
+Kansas City|MO|641
+Cleveland|OH|441
+Columbus|OH|432
+Cincinnati|OH|452
+Indianapolis|IN|462
+Milwaukee|WI|532
+Madison|WI|537
+Baltimore|MD|212
+Richmond|VA|232
+Norfolk|VA|235
+Louisville|KY|402
+Salt Lake City|UT|841
+Las Vegas|NV|891
+Albuquerque|NM|871
+Oklahoma City|OK|731
+Omaha|NE|681
+Hartford|CT|061
+New Haven|CT|065
+Providence|RI|029
+Newark|NJ|071
+Jersey City|NJ|073
+Manchester|NH|031
+Burlington|VT|054
+Portland|ME|041
+Birmingham|AL|352
+New Orleans|LA|701
+Little Rock|AR|722
+Des Moines|IA|503
+Boise|ID|837
+Anchorage|AK|995
+Honolulu|HI|968
+Charleston|SC|294
+Columbia|SC|292
+Savannah|GA|314
+Lexington|KY|405
+Toledo|OH|436
+Akron|OH|443
+Dayton|OH|454
+Fort Worth|TX|761
+El Paso|TX|799
+Fresno|CA|937
+Bakersfield|CA|933
+Spokane|WA|992
+Reno|NV|895
+Wichita|KS|672
+Tulsa|OK|741
+Baton Rouge|LA|708
+Mobile|AL|366
+Knoxville|TN|379
+Chattanooga|TN|374
+Greensboro|NC|274
+Winston-Salem|NC|271
+Syracuse|NY|132
+Scranton|PA|185
+Allentown|PA|181
+Harrisburg|PA|171
+Wilmington|DE|198
+Trenton|NJ|086
+Stamford|CT|069

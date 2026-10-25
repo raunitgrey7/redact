@@ -1,0 +1,87 @@
+All India Institute of Medical Sciences
+Safdarjung Hospital
+Apollo Hospitals
+Fortis Memorial Research Institute
+Max Super Speciality Hospital
+Medanta The Medicity
+Sir Ganga Ram Hospital
+Lilavati Hospital
+Kokilaben Dhirubhai Ambani Hospital
+Tata Memorial Hospital
+Christian Medical College
+Manipal Hospital
+Narayana Health City
+KEM Hospital
+Ruby Hall Clinic
+Jaslok Hospital
+Breach Candy Hospital
+Hinduja Hospital
+St. John's Medical College Hospital
+Sri Ramachandra Medical Centre
+Yashoda Hospitals
+Care Hospitals
+Aster Medcity
+Amrita Institute of Medical Sciences
+Lok Nayak Hospital
+Ram Manohar Lohia Hospital
+Guru Teg Bahadur Hospital
+BLK-Max Hospital
+Artemis Hospital
+Columbia Asia Hospital
+Jehangir Hospital
+Sahyadri Hospital
+Wockhardt Hospital
+Global Hospital
+Rajiv Gandhi Government General Hospital
+Nizam's Institute of Medical Sciences
+Sanjay Gandhi Postgraduate Institute
+King George's Medical University
+Grant Medical College
+Seth G.S. Medical College
+Kasturba Medical College
+JIPMER
+PGIMER Chandigarh
+Massachusetts General Hospital
+Brigham and Women's Hospital
+Johns Hopkins Hospital
+Mayo Clinic
+Cleveland Clinic
+Mount Sinai Hospital
+NewYork-Presbyterian Hospital
+Cedars-Sinai Medical Center
+Stanford Health Care
+UCSF Medical Center
+Northwestern Memorial Hospital
+Barnes-Jewish Hospital
+Duke University Hospital
+Vanderbilt University Medical Center
+Houston Methodist Hospital
+St. Mary's Medical Center
+St. Luke's Hospital
+Beth Israel Deaconess Medical Center
+Lahey Hospital and Medical Center
+Tufts Medical Center
+Boston Medical Center
+Mercy General Hospital
+Baptist Memorial Hospital
+Presbyterian Hospital
+Good Samaritan Hospital
+St. Joseph's Hospital
+Memorial Sloan Kettering Cancer Center
+Rush University Medical Center
+Henry Ford Hospital
+Lenox Hill Hospital
+Hackensack University Medical Center
+Jackson Memorial Hospital
+Grady Memorial Hospital
+Parkland Memorial Hospital
+Harborview Medical Center
+Ronald Reagan UCLA Medical Center
+Thomas Jefferson University Hospital
+Yale New Haven Hospital
+Hartford Hospital
+Rhode Island Hospital
+Maine Medical Center
+Dartmouth-Hitchcock Medical Center
+Baystate Medical Center
+Lowell General Hospital

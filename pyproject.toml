@@ -1,0 +1,65 @@
+[project]
+name = "redact"
+version = "0.1.0"
+description = "Clinical text de-identification: rules, CRF and spaCy ensemble with surrogate replacement, strict mode and a measured benchmark"
+readme = "README.md"
+requires-python = ">=3.13"
+license = { text = "MIT" }
+authors = [{ name = "Raunit Kumar Thakur" }]
+dependencies = [
+    "fastapi>=0.115",
+    "joblib>=1.4",
+    "numpy>=2.0",
+    "prometheus-client>=0.20",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "python-multipart>=0.0.9",
+    "scikit-learn>=1.5",
+    "sklearn-crfsuite>=0.5.0",
+    "uvicorn[standard]>=0.30",
+]
+
+[project.optional-dependencies]
+spacy = [
+    "spacy>=3.8",
+    "en-core-web-sm",
+]
+
+[project.scripts]
+redact = "redact.cli:main"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27",
+    "hypothesis>=6.100",
+    "pytest>=8",
+    "pytest-timeout>=2.3",
+    "ruff>=0.6",
+]
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B", "SIM", "C4"]
+ignore = ["B008", "E501", "UP017", "UP036", "UP045", "UP046", "UP047"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+timeout = 600
+addopts = "-ra"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
