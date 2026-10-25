@@ -81,3 +81,20 @@ def test_vocabulary_round_trip(tmp_path: Path, vocab) -> None:
     vocab.save(tmp_path / "v.json")
     loaded = SafeVocabulary.load(tmp_path / "v.json")
     assert len(loaded) == len(vocab) and "patient" in loaded and "Patient" in loaded
+
+
+def test_snap_and_fragment_growth_cover_ocr_damage() -> None:
+    vocab = SafeVocabulary(["her", "father", "confirms", "reg", "no", "facility", "mrs", "years", "old"])
+    text = "Her fother, 5enthil Rastogi confirms. Reg. No R mC/R/44491\nFacility"
+    spans = [
+        Span(text.index("enthil"), text.index("Rastogi") + 7, Category.NAME, 0.3, "strict:unknown_word"),
+        Span(text.index("R/44491"), text.index("R/44491") + 7, Category.OTHER_ID, 0.3, "strict:code"),
+    ]
+    assert _texts(text, expand_spans(text, spans, vocab)) == ["5enthil Rastogi", "R mC/R/44491"]
+
+
+def test_initial_plus_unknown_fragment_is_a_name_candidate() -> None:
+    vocab = SafeVocabulary(["mrs", "years", "old", "was", "brought"])
+    text = "Mrs K odam, 35 years old, was brought in"
+    names = [text[s.start : s.end] for s in StrictRules(vocab).detect(text) if s.category is Category.NAME]
+    assert "K odam" in names
