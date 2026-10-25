@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redact dashboard</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1b1f24; --muted: #5b6470; --line: #d9dee5; --accent: #0b5fff;
+    --name: #ffd5d5; --address: #ffe6c7; --date: #d8f0ff; --age: #e5d8ff; --phone: #d9f7e3; --email: #fff3b0;
+    --id: #e3e8ef; --device: #ffd9f2; --url: #cdeefc; --ip: #e0f5d7; --other: #eeeeee;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1216; --panel: #171b21; --ink: #e6e9ee; --muted: #9aa4b1; --line: #2b323c; --accent: #6ea0ff;
+      --name: #6a2a2a; --address: #6a4a22; --date: #214a66; --age: #45306a; --phone: #22553a; --email: #665a1c;
+      --id: #3a4250; --device: #5d2a4c; --url: #1f4a5e; --ip: #2f4f2a; --other: #333333; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--ink); }
+  header { padding: 18px 24px; border-bottom: 1px solid var(--line); display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  header span { color: var(--muted); font-size: 14px; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 24px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  section h2 { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+  textarea { width: 100%; min-height: 260px; box-sizing: border-box; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); resize: vertical; }
+  .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 10px 0; font-size: 14px; }
+  .controls input[type=text], .controls select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+  button { background: var(--accent); color: white; border: 0; border-radius: 6px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  pre.out { white-space: pre-wrap; word-break: break-word; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; min-height: 120px; margin: 0; }
+  mark { border-radius: 3px; padding: 0 2px; color: inherit; }
+  mark.NAME { background: var(--name); } mark.ADDRESS { background: var(--address); } mark.DATE { background: var(--date); }
+  mark.AGE { background: var(--age); } mark.PHONE { background: var(--phone); } mark.EMAIL { background: var(--email); }
+  mark.MRN, mark.NATIONAL_ID, mark.HEALTH_PLAN, mark.ACCOUNT, mark.LICENSE, mark.VEHICLE { background: var(--id); }
+  mark.DEVICE { background: var(--device); } mark.URL { background: var(--url); } mark.IP { background: var(--ip); } mark.OTHER_ID { background: var(--other); }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .legend span { display: inline-block; margin: 2px 6px 2px 0; font-size: 12px; }
+  .status { font-size: 13px; color: var(--muted); margin-left: auto; }
+  .wide { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>redact</h1>
+  <span>clinical text de-identification: rules + CRF ensemble, format-preserving surrogates, strict mode</span>
+  <span class="status" id="health">checking service...</span>
+</header>
+<main>
+  <section>
+    <h2>Input note</h2>
+    <textarea id="input" spellcheck="false"></textarea>
+    <div class="controls">
+      <label>Mode <select id="mode"><option value="surrogate">surrogate</option><option value="mask">mask</option><option value="hash">hash</option></select></label>
+      <label><input type="checkbox" id="strict"> strict mode</label>
+      <label>Patient key <input type="text" id="pkey" placeholder="optional" size="12"></label>
+      <label>API key <input type="text" id="apikey" placeholder="X-API-Key" size="14"></label>
+      <button id="run">Redact</button>
+      <span class="muted" id="timing"></span>
+    </div>
+    <div class="legend muted" id="legend"></div>
+  </section>
+  <section>
+    <h2>Detected spans (original text)</h2>
+    <pre class="out" id="highlight"></pre>
+  </section>
+  <section>
+    <h2>Redacted output</h2>
+    <pre class="out" id="output"></pre>
+  </section>
+  <section>
+    <h2>Spans in this note</h2>
+    <table><thead><tr><th>Category</th><th>Text</th><th class="num">Confidence</th><th>Source</th></tr></thead><tbody id="spans"></tbody></table>
+  </section>
+  <section class="wide">
+    <h2>Benchmark (benchmarks/results.json, held-out test split)</h2>
+    <div class="muted" id="benchmeta"></div>
+    <table><thead><tr><th>System</th><th class="num">Strict P</th><th class="num">Strict R</th><th class="num">Strict F1</th><th class="num">Relaxed F1</th><th class="num">Leaked spans</th><th class="num">Leaked notes</th><th class="num">Over-redaction</th></tr></thead><tbody id="bench"></tbody></table>
+    <h2 style="margin-top:16px">Per category (shipped ensemble)</h2>
+    <table><thead><tr><th>Category</th><th class="num">Gold</th><th class="num">Strict P</th><th class="num">Strict R</th><th class="num">Strict F1</th><th class="num">Relaxed F1</th></tr></thead><tbody id="percat"></tbody></table>
+  </section>
+  <section class="wide">
+    <h2>Audit trail (hash chained, no note text stored)</h2>
+    <div class="muted" id="auditverify"></div>
+    <table><thead><tr><th>Time</th><th>Request</th><th>Kind</th><th>Mode</th><th>Strict</th><th class="num">Notes</th><th class="num">Chars</th><th>Spans</th><th class="num">Latency ms</th></tr></thead><tbody id="audit"></tbody></table>
+  </section>
+</main>
+<script>
+const SAMPLE = `ADMISSION NOTE
+Apollo Hospitals
+
+Patient Name: Rajesh Kumar Sharma
+MRN: MR482133907
+DOB: 12/03/1932
+Age/Sex: 92/M
+Address: Flat 302, Shanti Apartments, Andheri West, Mumbai - 400058
+Phone: +91 98765 43210   Email: rajesh.sharma@gmail.com
+Aadhaar: 2363 0000 0000
+Policy No.: ABHI/2019/96425268
+Under the care of: Dr. Anita Desai, Reg. No. DMC/R/12345
+
+Mr Sharma is a 92-year-old male from Pune who presented on 5 March 2024 with chest pain. He was seen by Dr. Desai. His daughter Priya (45 years) confirms the history. Murphy's sign negative. Glasgow Coma Scale 15. Henry Ford Hospital records from 2019 reviewed. BP 120/80, Temp 101 F. Started on Metformin 500 mg.
+Pacemaker serial PM-4471-8821, UDI (01)00643169007222(21)SN8T4K2M. Joined from IP 103.21.58.7 via https://portal.apollo.in/p/4821339.
+Follow up on 12 Mar 2024 with Dr. Anita Desai, Cardiology.`;
+const $ = (id) => document.getElementById(id);
+$('input').value = SAMPLE;
+const CATS = ['NAME','ADDRESS','DATE','AGE','PHONE','EMAIL','NATIONAL_ID','MRN','HEALTH_PLAN','ACCOUNT','LICENSE','VEHICLE','DEVICE','URL','IP','OTHER_ID'];
+$('legend').innerHTML = CATS.map(c => `<span><mark class="${c}">${c}</mark></span>`).join('');
+const esc = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const headers = () => { const h = {'Content-Type': 'application/json'}; const k = $('apikey').value.trim(); if (k) h['X-API-Key'] = k; return h; };
+const fmt = (x, d=4) => (typeof x === 'number' ? x.toFixed(d) : '');
+const pct = (x) => (100*x).toFixed(2) + '%';
+
+async function health() {
+  try { const r = await fetch('/health'); const j = await r.json();
+    $('health').textContent = `service ${j.status}, v${j.version}, detectors: ${j.detectors.join(' + ')}${j.auth_required ? ', API key required' : ''}`;
+  } catch (e) { $('health').textContent = 'service unreachable'; }
+}
+function highlight(text, spans) {
+  let out = '', pos = 0;
+  for (const s of spans) { out += esc(text.slice(pos, s.start)); out += `<mark class="${s.category}" title="${s.category} ${fmt(s.confidence,2)} ${s.source}">${esc(text.slice(s.start, s.end))}</mark>`; pos = s.end; }
+  return out + esc(text.slice(pos));
+}
+async function run() {
+  const text = $('input').value; $('run').disabled = true; $('timing').textContent = '';
+  const body = { notes: [{ id: 'dashboard', text, patient_key: $('pkey').value.trim() || null }], mode: $('mode').value, strict: $('strict').checked, return_spans: true };
+  const t0 = performance.now();
+  try {
+    const r = await fetch('/v1/redact', { method: 'POST', headers: headers(), body: JSON.stringify(body) });
+    if (!r.ok) { $('output').textContent = `error ${r.status}: ${await r.text()}`; return; }
+    const j = await r.json(); const res = j.results[0];
+    $('highlight').innerHTML = highlight(text, res.spans);
+    $('output').textContent = res.text;
+    $('spans').innerHTML = res.spans.map(s => `<tr><td><mark class="${s.category}">${s.category}</mark></td><td>${esc(text.slice(s.start, s.end))}</td><td class="num">${fmt(s.confidence,2)}</td><td>${esc(s.source)}</td></tr>`).join('');
+    $('timing').textContent = `${res.spans.length} spans, server ${j.latency_ms} ms, round trip ${(performance.now()-t0).toFixed(0)} ms, request ${j.request_id.slice(0,8)}`;
+    loadAudit();
+  } catch (e) { $('output').textContent = 'request failed: ' + e; }
+  finally { $('run').disabled = false; }
+}
+async function loadBench() {
+  try {
+    const r = await fetch('/v1/benchmark', { headers: headers() });
+    if (!r.ok) { $('benchmeta').textContent = 'No benchmark results yet (run make bench).'; return; }
+    const j = await r.json(); const t = j.meta.corpus.test;
+    $('benchmeta').textContent = `${t.notes} test notes, ${t.spans} gold spans, seed ${j.meta.seed}, measured ${j.meta.generated_at} on ${j.meta.platform}.`;
+    $('bench').innerHTML = Object.entries(j.systems).map(([name, s]) => `<tr><td>${name}</td><td class="num">${fmt(s.strict.micro.precision)}</td><td class="num">${fmt(s.strict.micro.recall)}</td><td class="num">${fmt(s.strict.micro.f1)}</td><td class="num">${fmt(s.relaxed.micro.f1)}</td><td class="num">${s.leakage.leaked_spans}/${s.leakage.gold_spans} (${pct(s.leakage.span_rate)})</td><td class="num">${s.leakage.leaked_notes}/${s.leakage.notes}</td><td class="num">${pct(s.over_redaction.token_rate)}</td></tr>`).join('');
+    const e = j.systems.ensemble;
+    $('percat').innerHTML = CATS.filter(c => e.strict.per_category[c]).map(c => { const s = e.strict.per_category[c], rl = e.relaxed.per_category[c] || {f1: 0}; return `<tr><td><mark class="${c}">${c}</mark></td><td class="num">${s.tp + s.fn}</td><td class="num">${fmt(s.precision)}</td><td class="num">${fmt(s.recall)}</td><td class="num">${fmt(s.f1)}</td><td class="num">${fmt(rl.f1)}</td></tr>`; }).join('');
+  } catch (e) { $('benchmeta').textContent = 'benchmark unavailable: ' + e; }
+}
+async function loadAudit() {
+  try {
+    const [r, v] = await Promise.all([fetch('/v1/audit?limit=15', { headers: headers() }), fetch('/v1/audit/verify', { headers: headers() })]);
+    if (!r.ok) { $('auditverify').textContent = `audit unavailable (${r.status})`; return; }
+    const entries = (await r.json()).reverse(); const verify = await v.json();
+    $('auditverify').textContent = `${verify.entries} entries, chain ${verify.ok ? 'intact' : 'BROKEN at index ' + verify.first_bad_index}`;
+    $('audit').innerHTML = entries.map(a => `<tr><td>${esc(a.ts)}</td><td>${esc(String(a.request_id).slice(0,8))}</td><td>${esc(a.kind)}</td><td>${esc(a.mode)}</td><td>${a.strict}</td><td class="num">${a.notes}</td><td class="num">${a.chars}</td><td>${esc(Object.entries(a.spans).map(([k,v]) => k + ':' + v).join(' '))}</td><td class="num">${a.latency_ms}</td></tr>`).join('');
+  } catch (e) { $('auditverify').textContent = 'audit unavailable: ' + e; }
+}
+$('run').addEventListener('click', run);
+$('apikey').addEventListener('change', () => { loadBench(); loadAudit(); });
+health(); loadBench(); loadAudit();
+</script>
+</body>
+</html>
