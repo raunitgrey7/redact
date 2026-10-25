@@ -144,3 +144,18 @@ def test_replacement_offsets_refer_to_original(engine, sample_note: str) -> None
     for rep in reps:
         assert sample_note[rep.start : rep.end] != rep.surrogate or rep.category is Category.AGE
     assert "Rajesh" not in out and "98765" not in out
+
+
+def test_note_date_order_is_inferred_from_unambiguous_dates(engine) -> None:
+    assert engine.note_day_first(["12/25/2023", "03/05/2024"]) is False
+    assert engine.note_day_first(["25/12/2023", "03/05/2024"]) is True
+    assert engine.note_day_first(["03/05/2024", "5 March 2024"]) is engine.day_first
+
+
+def test_month_first_note_shifts_ambiguous_dates_correctly(engine) -> None:
+    text = "Admitted 12/25/2023, imaging 03/05/2024."
+    spans = [Span(9, 19, Category.DATE), Span(29, 39, Category.DATE)]
+    out, reps = engine.replace(text, spans, patient_key="US1")
+    first, second = (parse_date(r.surrogate, day_first=False) for r in reps)
+    assert (second.value - first.value).days == (date(2024, 3, 5) - date(2023, 12, 25)).days
+    assert out != text

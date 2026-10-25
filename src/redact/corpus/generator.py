@@ -17,13 +17,15 @@ from redact.corpus import templates as T
 from redact.corpus.builder import NoteBuilder, Provider, Value
 from redact.corpus.noise import NoiseConfig
 from redact.corpus.people import Encounter, Patient, make_encounter, make_patient
-from redact.dates import INDIAN_STYLES, WESTERN_STYLES, render_date
+from redact.dates import INDIAN_STYLES, PARTIAL_STYLES, WESTERN_STYLES, render_date
 from redact.lexicon import Lexicon, get_lexicon
 from redact.schema import Category, Note
 
 NOTE_TYPES: tuple[str, ...] = ("admission", "discharge", "radiology", "progress", "letter")
 FORMATS: tuple[str, ...] = ("prose", "keyvalue", "upper", "ocr")
-GENERATOR_VERSION = "1.1"
+GENERATOR_VERSION = "1.2"
+_DMY_STYLES = frozenset({"dmy_slash", "dmy_dot", "dmy_dash", "dmy_slash_short"})
+_MDY_STYLES = frozenset({"mdy_slash", "mdy_slash_short"})
 DEFAULT_SEED = 42
 DEFAULT_PATIENTS = 800
 
@@ -45,11 +47,14 @@ class Values:
     def __init__(self, rng: random.Random, lex: Lexicon, patient: Patient, enc: Encounter) -> None:
         self.rng, self.lex, self.p, self.e = rng, lex, patient, enc
         styles = INDIAN_STYLES if patient.origin == "indian" else WESTERN_STYLES
-        self.house_style = rng.choice(
-            [s for s in styles if s not in {"d_mon", "month_d", "month_y", "mon_y"}]
-        )
+        # One numeric convention per note: Indian notes are day-first; Western notes are month-first
+        # except one in five written day-first, as international hospitals do.
+        self.date_order = "dmy" if patient.origin == "indian" or rng.random() < 0.2 else "mdy"
+        banned = _MDY_STYLES if self.date_order == "dmy" else _DMY_STYLES
+        usable = [s for s in styles if s not in banned]
+        self.house_style = rng.choice([s for s in usable if s not in PARTIAL_STYLES])
         self.alt_style = rng.choice(
-            [s for s in styles if s != self.house_style and s not in {"d_mon", "month_d"}]
+            [s for s in usable if s != self.house_style and s not in {"d_mon", "month_d"}]
         )
         self.pad = rng.random() < 0.7
 
@@ -93,13 +98,21 @@ class Values:
         return provide
 
     def build(self) -> dict[str, Provider]:
-        p, e, rng = self.p, self.e, self.rng
+        values = self._patient_values()
+        values.update(self._encounter_values())
+        values.update(self._clinician_values())
+        values.update(self._distractors())
+        return values
+
+    def _patient_values(self) -> dict[str, Provider]:
+        p, rng = self.p, self.rng
         he, his, him = p.person.pronouns
         rel, rel_name, rel_age = self.relative()
         age_cat = Category.AGE if p.age > 89 else None
-        values: dict[str, Provider] = {
+        return {
             "pt_name": self.name_variant,
             "pt_formal": (p.person.formal, Category.NAME),
+            "pt_short": (p.person.short, Category.NAME),
             "pt_first": (p.person.first, Category.NAME),
             "pt_last": (p.person.last, Category.NAME),
             "pt_initials": (p.person.initials, Category.NAME),
@@ -115,6 +128,7 @@ class Values:
             "him": (him, None),
             "phone": lambda: (p.phone.render(rng), Category.PHONE),
             "alt_phone": lambda: (p.alt_phone.render(rng), Category.PHONE),
+            "hosp_phone": lambda: (p.alt_phone.render(rng), Category.PHONE),
             "email": (p.email, Category.EMAIL),
             "address": lambda: (p.address.one_line(rng), Category.ADDRESS),
             "address2": lambda: (p.address.two_lines(rng), Category.ADDRESS),
@@ -131,6 +145,11 @@ class Values:
             "rel_first": (rel_name.split()[0], Category.NAME),
             "rel_age": (str(rel_age), None),
             "rel_age2": (str(rng.randint(40, 89)), None),
+        }
+
+    def _encounter_values(self) -> dict[str, Provider]:
+        e, rng, p = self.e, self.rng, self.p
+        return {
             "adm_date": self.date(e.admission),
             "dis_date": self.date(e.discharge),
             "img_date": self.date(e.imaging),
@@ -144,9 +163,17 @@ class Values:
             "hospital": (e.hospital, None),
             "hospital_city": (rng.choice(self.lex.cities[p.origin]).name, Category.ADDRESS),
             "other_hospital": (rng.choice(self.lex.hospitals), None),
-            "hosp_phone": lambda: (p.alt_phone.render(rng), Category.PHONE),
             "ward": self.pick(T.WARDS),
             "bed": (str(rng.randint(1, 40)), None),
+            "device_sn": (e.device_serial, Category.DEVICE),
+            "udi": (e.udi, Category.DEVICE),
+            "ip": (e.ip, Category.IP),
+            "url": (e.url, Category.URL),
+        }
+
+    def _clinician_values(self) -> dict[str, Provider]:
+        e, rng = self.e, self.rng
+        return {
             "dr_name": (e.attending.person.short, Category.NAME),
             "dr_last": (e.attending.person.last, Category.NAME),
             "dr_specialty": (e.attending.specialty, None),
@@ -160,13 +187,7 @@ class Values:
             "rad_name": (e.radiologist.person.short, Category.NAME),
             "rad_reg": (e.radiologist.licence, Category.LICENSE),
             "rad_email": (e.radiologist.email, Category.EMAIL),
-            "device_sn": (e.device_serial, Category.DEVICE),
-            "udi": (e.udi, Category.DEVICE),
-            "ip": (e.ip, Category.IP),
-            "url": (e.url, Category.URL),
         }
-        values.update(self._distractors())
-        return values
 
     def _distractors(self) -> dict[str, Provider]:
         return {
@@ -330,9 +351,11 @@ def generate_patient_notes(
     notes: list[Note] = []
     for note_type in types:
         fmt = rng.choices(FORMATS, weights=cfg.format_weights, k=1)[0]
-        values = Values(rng, lex, patient, enc).build()
-        text, spans = assemble(rng, values, note_type, fmt, origin, cfg.noise)
-        notes.append(Note(f"{patient.pid}-{note_type}", patient.pid, note_type, fmt, text, spans))
+        provider = Values(rng, lex, patient, enc)
+        text, spans = assemble(rng, provider.build(), note_type, fmt, origin, cfg.noise)
+        notes.append(
+            Note(f"{patient.pid}-{note_type}", patient.pid, note_type, fmt, text, spans, provider.date_order)
+        )
     return notes
 
 

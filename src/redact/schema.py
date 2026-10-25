@@ -133,6 +133,7 @@ class Note:
     fmt: str
     text: str
     spans: list[Span] = field(default_factory=list)
+    date_order: str | None = None  # gold metadata: the numeric date convention, "dmy" or "mdy"
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -142,6 +143,7 @@ class Note:
             "fmt": self.fmt,
             "text": self.text,
             "spans": [s.to_dict() for s in self.spans],
+            "date_order": self.date_order,
         }
 
     @classmethod
@@ -153,6 +155,7 @@ class Note:
             fmt=str(raw["fmt"]),
             text=str(raw["text"]),
             spans=[Span.from_dict(s) for s in raw.get("spans", [])],  # type: ignore[union-attr]
+            date_order=None if raw.get("date_order") is None else str(raw["date_order"]),
         )
 
 

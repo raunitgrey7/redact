@@ -26,6 +26,12 @@ _HONORIFIC_SET = frozenset(h.lower() for h in HONORIFICS)
 _PIN_RE = re.compile(r"(?<!\d)\d{6}(?!\d)")
 _ZIP_RE = re.compile(r"(?<!\d)\d{5}(?:-\d{4})?(?!\d)")
 _UDI_RE = re.compile(r"^\(01\)(\d{14})\(21\)(.+)$")
+_NUMERIC_DATE_RE = re.compile(r"^\s*(\d{1,2})[/.-](\d{1,2})[/.-](?:\d{4}|\d{2})\s*$")
+
+
+def is_numeric_date(value: str) -> bool:
+    """True for dd/mm/yyyy-shaped values whose day and month order is a matter of convention."""
+    return _NUMERIC_DATE_RE.match(normalise_confusables(value)) is not None
 
 
 @dataclass(slots=True)
@@ -50,6 +56,7 @@ class Replacement:
 @dataclass(slots=True)
 class _Context:
     key: str
+    day_first: bool = True
     token_map: dict[str, str] = field(default_factory=dict)
     cache: dict[tuple[Category, str], tuple[str, bool | None]] = field(default_factory=dict)
 
@@ -99,6 +106,17 @@ class SurrogateEngine:
         magnitude = lo + int.from_bytes(digest[:4], "big") % (hi - lo + 1)
         return magnitude if digest[4] % 2 == 0 else -magnitude
 
+    def note_day_first(self, date_texts: list[str]) -> bool:
+        """Numeric date order for one note: majority of unambiguous dates, else the configured default."""
+        votes = 0
+        for value in date_texts:
+            m = _NUMERIC_DATE_RE.match(normalise_confusables(value))
+            if m is None:
+                continue
+            a, b = int(m.group(1)), int(m.group(2))
+            votes += 1 if a > 12 >= b else -1 if b > 12 >= a else 0
+        return self.day_first if votes == 0 else votes > 0
+
     @staticmethod
     def derive_patient_key(text: str, spans: list[Span]) -> str:
         """Prefer an MRN, then a national id, then a hash of the note itself."""
@@ -114,7 +132,9 @@ class SurrogateEngine:
     ) -> tuple[str, list[Replacement]]:
         """Return the redacted text and the replacements made, in document order."""
         key = patient_key or self.derive_patient_key(text, spans)
-        ctx = _Context(key)
+        ctx = _Context(
+            key, self.note_day_first([text[s.start : s.end] for s in spans if s.category is Category.DATE])
+        )
         replacements: list[Replacement] = []
         for span in sorted(spans):
             original = text[span.start : span.end]
@@ -162,7 +182,7 @@ class SurrogateEngine:
 
     # Category-specific generators.
     def _date(self, ctx: _Context, original: str) -> tuple[str, bool]:
-        parsed = parse_date(normalise_confusables(original), day_first=self.day_first)
+        parsed = parse_date(normalise_confusables(original), day_first=ctx.day_first)
         if parsed is None:
             return MASK_TAG[Category.DATE], False
         return _match_case(original, shift_date(parsed, self.day_offset(ctx.key))), True

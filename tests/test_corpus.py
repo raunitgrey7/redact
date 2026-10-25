@@ -131,3 +131,24 @@ def test_build_or_load_uses_cache(tmp_path: Path) -> None:
     assert path.exists()
     corpus2, path2 = build_or_load(cfg, tmp_path)
     assert path2 == path and _digest(corpus2) == _digest(corpus)
+
+
+def test_each_note_uses_one_numeric_date_convention(small_corpus) -> None:
+    from redact.dates import parse_date
+    from redact.surrogate import is_numeric_date
+
+    checked = 0
+    for notes in small_corpus.values():
+        for note in notes:
+            assert note.date_order in {"dmy", "mdy"}
+            if note.fmt == "ocr":
+                continue
+            for span in note.spans:
+                value = note.text[span.start : span.end]
+                if span.category is Category.DATE and is_numeric_date(value):
+                    assert parse_date(value, day_first=note.date_order == "dmy") is not None, (
+                        note.note_id,
+                        value,
+                    )
+                    checked += 1
+    assert checked > 20

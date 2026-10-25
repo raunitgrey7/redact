@@ -255,7 +255,7 @@ PROGRESS: list[str] = [
 
 LETTER: list[str] = [
     "Dear Dr. {cons_name},\n\nRe: {pt_name}, DOB {dob}, {address}\nMRN {mrn}\n\nThank you for referring {Mr} {pt_last}, whom I reviewed on {fu_date} at {hospital}.",
-    "Dear Dr. {cons_last},\n\nRE: {Mr} {pt_first} {pt_last} ({age} {sex}), {address}\n\nI saw this patient in the {dr_specialty} clinic on {fu_date}.",
+    "Dear Dr. {cons_last},\n\nRE: {Mr} {pt_short} ({age} {sex}), {address}\n\nI saw this patient in the {dr_specialty} clinic on {fu_date}.",
     "To whom it may concern,\n\nThis is to certify that {pt_name}, aged {age} years, Aadhaar {national_id}, was admitted to {hospital} from {adm_date} to {dis_date} under my care.",
     "Dear Dr. {cons_name},\n\nRe: {pt_name} (DOB {dob})\n\n{Mr} {pt_last} attended a video consultation on {fu_date} from IP address {ip}; the consent form was returned from {email}.",
 ]
