@@ -38,4 +38,10 @@ def configure_logging(level: str = "INFO") -> None:
     handler.setFormatter(JsonFormatter())
     root.addHandler(handler)
     root.setLevel(level.upper())
+    # uvicorn installs its own plain-text handlers before importing the app; route them through ours.
+    for name in ("uvicorn", "uvicorn.error"):
+        server_logger = logging.getLogger(name)
+        server_logger.handlers.clear()
+        server_logger.propagate = True
+    # Access lines are replaced by the request middleware's structured line.
     logging.getLogger("uvicorn.access").disabled = True
