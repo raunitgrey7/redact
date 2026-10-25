@@ -81,3 +81,13 @@ def test_check_gates(tmp_path: Path) -> None:
     assert check(results, gates) == []
     gates.write_text(json.dumps({"systems.ensemble.strict.micro.f1": {"min": 0.95}}))
     assert len(check(results, gates)) == 1
+
+
+def test_fresh_seed_evaluation_uses_an_independent_corpus(redactor) -> None:
+    from redact.bench import evaluate_fresh
+
+    fresh = evaluate_fresh(redactor, seed=99, n_patients=6)
+    assert fresh["seed"] == 99 and fresh["notes"] > 0 and fresh["spans"] > 0
+    assert set(fresh) >= {"ensemble", "ensemble_strict"}
+    strict, normal = fresh["ensemble_strict"]["leakage"], fresh["ensemble"]["leakage"]
+    assert strict["leaked_spans"] <= normal["leaked_spans"]

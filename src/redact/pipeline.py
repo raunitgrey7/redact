@@ -63,6 +63,8 @@ class Redactor:
         self.surrogates = surrogates
         self.vocab = vocab
         self.strict_rules = StrictRules(vocab) if vocab is not None else None
+        # Detector families used when a caller does not choose; spaCy only when it was loaded on purpose.
+        self.default_use: frozenset[str] = ALL_DETECTORS if spacy is not None else DEFAULT_DETECTORS
 
     @property
     def detectors(self) -> list[str]:
@@ -70,8 +72,9 @@ class Redactor:
             n for n, d in (("rules", self.rules), ("crf", self.crf), ("spacy", self.spacy)) if d is not None
         ]
 
-    def candidates(self, text: str, strict: bool = False, use: frozenset[str] = ALL_DETECTORS) -> list[Span]:
-        """Raw candidates from every enabled detector in ``use`` (spaCy only if it was loaded)."""
+    def candidates(self, text: str, strict: bool = False, use: frozenset[str] | None = None) -> list[Span]:
+        """Raw candidates from every loaded detector in ``use`` (default: ``default_use``)."""
+        use = self.default_use if use is None else use
         out: list[Span] = []
         if "rules" in use:
             out += self.rules.detect(text)
@@ -91,7 +94,7 @@ class Redactor:
         self,
         text: str,
         strict: bool = False,
-        use: frozenset[str] = ALL_DETECTORS,
+        use: frozenset[str] | None = None,
         config: EnsembleConfig | None = None,
     ) -> list[Span]:
         spans = fuse(

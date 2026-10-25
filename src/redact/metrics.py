@@ -3,7 +3,8 @@
 Definitions (see docs/EVALUATION.md):
 - strict: a prediction is correct only if start, end and category all match a gold span;
 - relaxed: a gold span counts as found if any prediction of the same category overlaps it;
-- leakage: a gold span leaks if any of its characters is not covered by a prediction of any category;
+- leakage: a gold span leaks if any of its non-whitespace characters is not covered by a prediction of
+  any category (whitespace carries no PHI, and a surrogate keeps the original spacing);
 - over-redaction: non-PHI tokens that fall inside a predicted span, as a fraction of all non-PHI tokens.
 """
 
@@ -121,19 +122,20 @@ class Evaluation:
         }
 
 
-def _coverage(span: Span, preds: list[Span]) -> int:
-    """Number of characters of ``span`` covered by any prediction."""
-    covered = 0
-    cursor = span.start
-    for p in sorted(preds, key=lambda s: s.start):
-        if p.end <= cursor or p.start >= span.end:
+def _uncovered(span: Span, preds: list[Span], text: str) -> tuple[int, int]:
+    """(uncovered, total) non-whitespace characters of ``span`` given the predictions."""
+    covered = [False] * len(span)
+    for p in preds:
+        if p.end <= span.start or p.start >= span.end:
             continue
-        start = max(cursor, p.start)
-        end = min(span.end, p.end)
-        if end > start:
-            covered += end - start
-            cursor = end
-    return covered
+        for i in range(max(p.start, span.start) - span.start, min(p.end, span.end) - span.start):
+            covered[i] = True
+    total = missing = 0
+    for i, flag in enumerate(covered):
+        if not text[span.start + i].isspace():
+            total += 1
+            missing += 0 if flag else 1
+    return missing, total
 
 
 def evaluate_note(note: Note, preds: list[Span], ev: Evaluation) -> None:
@@ -149,7 +151,7 @@ def evaluate_note(note: Note, preds: list[Span], ev: Evaluation) -> None:
             ev.relaxed[g.category].tp += 1
         else:
             ev.relaxed[g.category].fn += 1
-            if _coverage(g, preds) == len(g):
+            if _uncovered(g, preds, note.text)[0] == 0:
                 ev.category_confusions += 1
     for p in preds:
         if (p.start, p.end, p.category) not in gold_keys:
@@ -158,10 +160,10 @@ def evaluate_note(note: Note, preds: list[Span], ev: Evaluation) -> None:
             ev.relaxed[p.category].fp += 1
     leaked_here = 0
     for g in gold:
-        covered = _coverage(g, preds)
-        ev.gold_chars += len(g)
-        ev.leaked_chars += len(g) - covered
-        if covered < len(g):
+        missing, total = _uncovered(g, preds, note.text)
+        ev.gold_chars += total
+        ev.leaked_chars += missing
+        if missing:
             leaked_here += 1
             ev.leaked_by_category[g.category] += 1
     ev.gold_spans += len(gold)

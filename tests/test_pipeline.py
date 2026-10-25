@@ -69,3 +69,9 @@ def test_load_degrades_to_rules_only(tmp_path: Path, caplog) -> None:
 def test_info_lists_thresholds(redactor) -> None:
     info = redactor.info()
     assert set(info["thresholds"]) == {str(c) for c in Category} and "crf" in info["detectors"]
+
+
+def test_default_detectors_exclude_spacy_unless_loaded(redactor) -> None:
+    from redact.pipeline import DEFAULT_DETECTORS
+
+    assert redactor.spacy is None and redactor.default_use == DEFAULT_DETECTORS

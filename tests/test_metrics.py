@@ -32,7 +32,7 @@ def test_leakage_counts_uncovered_characters() -> None:
     gold = [Span(0, 13, Category.NAME)]
     ev = evaluate([_note(text, gold)], [[Span(0, 6, Category.NAME, 1.0, "x")]]).to_dict()
     assert ev["leakage"]["leaked_spans"] == 1 and ev["leakage"]["leaked_notes"] == 1
-    assert abs(ev["leakage"]["char_rate"] - 7 / 13) < 1e-6
+    assert abs(ev["leakage"]["char_rate"] - 6 / 12) < 1e-6
     assert ev["leakage_by_category"]["NAME"] == 1
 
 
@@ -60,3 +60,11 @@ def test_other_id_false_positives_count_against_precision() -> None:
 def test_empty_predictions() -> None:
     ev = evaluate([_note("abc", [])], [[]]).to_dict()
     assert ev["strict"]["micro"]["f1"] == 0.0 and ev["leakage"]["span_rate"] == 0.0
+
+
+def test_whitespace_inside_a_span_is_not_leakage() -> None:
+    text = "Phone 67548 70133 today"
+    gold = [Span(6, 17, Category.PHONE)]
+    preds = [Span(6, 11, Category.PHONE, 0.9, "x"), Span(12, 17, Category.PHONE, 0.9, "x")]
+    ev = evaluate([_note(text, gold)], [preds]).to_dict()
+    assert ev["leakage"]["leaked_spans"] == 0 and ev["leakage"]["char_rate"] == 0.0
