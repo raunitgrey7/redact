@@ -23,6 +23,7 @@ from redact import __version__
 from redact.corpus.dataset import DATA_DIR, build_or_load, corpus_stats
 from redact.corpus.generator import DEFAULT_PATIENTS, DEFAULT_SEED, GeneratorConfig, generate_corpus
 from redact.dates import PARTIAL_STYLES, parse_date
+from redact.lexicon import get_lexicon
 from redact.metrics import evaluate
 from redact.pipeline import ALL_DETECTORS, DEFAULT_DETECTORS, Redactor
 from redact.schema import GOLD_CATEGORIES, HIPAA_IDENTIFIERS, Category, Note
@@ -209,6 +210,7 @@ def run(
             "n_patients": cfg.n_patients,
             "corpus_file": str(corpus_file),
             "corpus": corpus_stats(corpus),
+            "name_pools": get_lexicon().pool_sizes(),
             "detectors_default": sorted(DEFAULT_DETECTORS),
             "detectors_loaded": redactor.detectors,
             "crf": train_info.get("crf"),

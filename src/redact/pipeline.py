@@ -6,7 +6,6 @@ entry point measures and serves exactly the same behaviour.
 
 from __future__ import annotations
 
-import json
 import logging
 from dataclasses import dataclass
 from pathlib import Path
@@ -148,7 +147,3 @@ class Redactor:
             "safe_vocabulary": None if self.vocab is None else len(self.vocab),
             "categories": [str(c) for c in Category],
         }
-
-
-def load_json(path: Path) -> dict[str, object]:
-    return json.loads(path.read_text(encoding="utf-8"))
