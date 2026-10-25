@@ -201,15 +201,20 @@ _HONORIFIC_RE = re.compile(
     rf"(?<![A-Za-z])(?:Dr|DR|Mr|MR|Mrs|MRS|Ms|MS|Miss|MISS|Shri|SHRI|Smt|SMT|Prof|PROF|Kumari|KUMARI|Master|MASTER)\.?[ \n]+(?P<name>{_NAME_SEQ})"
 )
 _NAME_LABEL_RE = re.compile(
-    r"(?<!\w)(?i:Patient\s+Name|Pt\.?\s+Name|Name\s+of\s+Patient|Name|Patient|Pt|Attending\s+Physician|Consultant|Treating\s+Doctor|Under\s+the\s+care\s+of|Referred\s+by|Reported\s+by|Signed(?:\s+by)?|Dictated\s+by|Electronically\s+signed(?:\s+by)?|Emergency\s+Contact|Next\s+of\s+kin|Informant|Guardian|Seen\s+(?:with|by)|Discussed\s+with|Family|cc|Re|Dear|by|with)(?![A-Za-z])\s*[:\-|.]*\s*\(?"
+    r"(?<!\w)(?i:Patient\s+Name|Pt\.?\s+Name|Name\s+of\s+Patient|Name|Patient|Pt|Attending\s+Physician|Consultant|Treating\s+Doctor|Under\s+the\s+care\s+of|Referred\s+by|Reported\s+by|Signed(?:\s+by)?|Dictated\s+by|Electronically\s+signed(?:\s+by)?|Emergency\s+Contact|Next\s+of\s+kin|Informant|Guardian|Seen\s+(?:with|by)|Discussed\s+with|certify\s+that|Family|cc|Re|Dear|by|with)(?![A-Za-z])\s*[:\-|.]*\s*\(?"
     rf"(?:(?i:Dr|Mr|Mrs|Ms|Miss|Shri|Smt|Prof)\.?\s+)?(?P<name>{_NAME_SEQ})",
 )
 _RELATION_RE = re.compile(
     rf"(?<![A-Za-z])(?i:son|daughter|wife|husband|father|mother|brother|sister|nephew|niece|grandson|granddaughter|spouse|kin)(?![A-Za-z])\s*,?\s+(?P<name>{_NAME_SEQ})"
 )
 _SUBJECT_RE = re.compile(
-    rf"(?<![A-Za-z'.-])(?P<name>{_NAME_SEQ})\s+(?:\(\d{{2,3}}\s*/?\s*[MFmf]\)\s+)?(?i:is\s+an?\s+\d{{2,3}}|was\s+(?:admitted|brought|transferred|discharged|last\s+seen|reviewed|seen)|presented|reports|lives\s+at|developed|underwent|attended|signed)(?![A-Za-z])"
+    rf"(?<![A-Za-z'.-])(?P<name>{_NAME_SEQ})"
+    r"(?:\s+(?:\(\d{2,3}\s*/?\s*[MFmf]\)\s+)?"
+    r"(?i:is\s+an?\s+\d{2,3}|was\s+(?:admitted|brought|transferred|discharged|last\s+seen|reviewed|seen)"
+    r"|presented|reports|lives\s+at|developed|underwent|attended|signed)(?![A-Za-z])"
+    r"|,\s+(?i:aged)\s+\d{2,3})"
 )
+_HONORIFIC_TAIL_RE = re.compile(r"(?<![A-Za-z])(?i:dr|mr|mrs|ms|miss|shri|smt|prof|master|kumari)\.?\s+$")
 _FORMAL_RE = re.compile(
     r"(?<![A-Za-z,] )(?<![A-Za-z])(?P<name>(?:[A-Z][a-z]+|[A-Z]{2,})(?:-[A-Z][a-z]+)?, (?:[A-Z][a-z]+|[A-Z]{2,}))(?=\s*(?:\(|(?i:is|was|aged)\b))"
 )
@@ -754,21 +759,48 @@ _ADDRESS_STOP_RE = re.compile(
     r"\s+(?:with|and|where|who|since|for|from|in|on|at)\s+|\.\s+(?=[A-Z])|\s+\|\s+|\t"
 )
 _PIN_RE = re.compile(r"(?<=[ \-])(?<![\d-] )[1-9]\d{5}(?![\d-])")
-_ZIP_RE = re.compile(r"(?<!\w)[A-Z]{2}\s+\d{5}(?:-\d{4})?(?!\d)")
+_US_STATES = "AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC"
+_ZIP_RE = re.compile(rf"(?<!\w)(?:{_US_STATES})\s+\d{{5}}(?:-\d{{4}})?(?!\d)")
 _CHUNK_SPLIT_RE = re.compile(r",\s*")
 
 
-def _name_tokens_ok(tokens: list[str], upper_doc: bool, lex: Lexicon) -> list[str]:
-    """Cut a candidate token sequence at the first stop word or organisation word."""
+def _name_tokens_ok(
+    tokens: list[str], followers: list[str], upper_doc: bool, lex: Lexicon, first_is_name: bool = False
+) -> list[str]:
+    """Cut a candidate token sequence at the first stop word, organisation word, drug or clinical word.
+
+    Single-letter initials ("A.") are never stop words. A surname that doubles as a common word
+    ("Ward", "Grant") is kept when capitalised, not followed by a digit ("Ward 7"), and either not the
+    first token or directly after an honorific.
+    """
     kept: list[str] = []
-    for tok in tokens:
+    for i, tok in enumerate(tokens):
         low = tok.lower().rstrip(".")
-        if low in NAME_STOP or low in _ORG_WORDS or low in lex.drug_set or low in lex.clinical_set:
+        initial = len(low) == 1 and tok[0].isupper()
+        ambiguous = (
+            (i > 0 or first_is_name)
+            and tok[0].isupper()
+            and low in lex.ambiguous_surnames
+            and not followers[i][:1].isdigit()
+        )
+        blocked = low in NAME_STOP or low in _ORG_WORDS or low in lex.drug_set or low in lex.clinical_set
+        if blocked and not initial and not ambiguous:
             break
         kept.append(tok)
     if upper_doc and len(kept) > 2 and not all(t.lower() in lex.known_first | lex.known_last for t in kept):
         kept = kept[:2]
     return kept
+
+
+def _locate(text: str, start: int, tokens: list[str]) -> list[tuple[int, int]]:
+    """Offsets of ``tokens``, searched in order from ``start``."""
+    out: list[tuple[int, int]] = []
+    cursor = start
+    for tok in tokens:
+        pos = text.index(tok, cursor)
+        out.append((pos, pos + len(tok)))
+        cursor = pos + len(tok)
+    return out
 
 
 def _is_upper_doc(text: str) -> bool:
@@ -907,30 +939,38 @@ class RuleDetector:
     def _name_span(
         self, text: str, start: int, raw: str, conf: float, src: str, upper_doc: bool
     ) -> list[Span]:
-        first_line, _, rest = raw.partition("\n")
+        """Turn a regex name candidate into a span.
+
+        The candidate is cut at stop words. A name wrapped onto the next line is followed when the
+        continuation is a known name, or a capitalised non-stop word on a line that is not a
+        "Label:" line. A span followed on the same line by an organisation word is dropped.
+        """
+        first_line, newline, rest = raw.partition("\n")
         tokens = [t for t in re.split(r"[ ,]+", first_line) if t]
-        for tok in [t for t in re.split(r"[ \n,]+", rest) if t]:
-            if tok.lower() in self.lex.known_first or tok.lower() in self.lex.known_last:
+        if newline:
+            next_line = text[start + len(first_line) + 1 :].split("\n", 1)[0]
+            label_line = ":" in next_line[:30]
+            for tok in [t for t in re.split(r"[ ,]+", rest.split("\n", 1)[0]) if t]:
+                low = tok.lower().rstrip(".")
+                known = low in self.lex.known_first or low in self.lex.known_last
+                if not (known or (tok[0].isupper() and low not in NAME_STOP and not label_line)):
+                    break
                 tokens.append(tok)
-            else:
-                break
-        kept = _name_tokens_ok(tokens, upper_doc, self.lex)
+        positions = _locate(text, start, tokens)
+        followers = [text[end : end + 8].lstrip(" \n,")[:1] for _, end in positions]
+        honorific = _HONORIFIC_TAIL_RE.search(text[max(0, start - 10) : start]) is not None
+        kept = _name_tokens_ok(tokens, followers, upper_doc, self.lex, first_is_name=honorific)
         if not kept or (len(kept) == 1 and len(kept[0]) < 2):
             return []
-        if (
-            self._followed_by_org(text, start + len(raw))
-            or kept[0].lower() in self.lex.eponym_set
-            and len(kept) == 1
-        ):
+        end = positions[len(kept) - 1][1]
+        if self._followed_by_org(text, end) or (len(kept) == 1 and kept[0].lower() in self.lex.eponym_set):
             return []
-        end = start
-        for tok in kept:
-            end = text.index(tok, end) + len(tok)
         return [Span(start, end, Category.NAME, conf, src)]
 
     def _followed_by_org(self, text: str, pos: int) -> bool:
-        tail = text[pos : pos + 40].split()
-        return any(w.strip(",.").lower() in _ORG_WORDS for w in tail[:3])
+        """True when the next two words on the same line name an organisation or a street."""
+        tail = text[pos : pos + 40].split("\n", 1)[0].split()
+        return any(w.strip(",.").lower() in _ORG_WORDS for w in tail[:2])
 
     def _dictionary_names(self, text: str, upper_doc: bool) -> list[Span]:
         tokens = tokenize(text)
@@ -1087,6 +1127,8 @@ class RuleDetector:
         return any(w.strip(".,").lower() in self.lex.street_suffixes for w in words)
 
     def _is_city_chunk(self, chunk: str) -> bool:
+        if re.search(r"[.;:!?]\s", chunk):
+            return False
         words = chunk.replace("-", " ").split()
         return len(words) <= 4 and all(w[0].isupper() or w.isupper() for w in words) and bool(words)
 
@@ -1107,6 +1149,7 @@ def _cap_like(tok: Token) -> bool:
     return len(w) >= 2 and w[0].isupper() and (w[1:].islower() or w.isupper())
 
 
+_ADDRESS_LEAD_INS = frozenset({"lives", "resides", "patient", "address", "at", "in", "on", "of", "near"})
 _ADDRESS_START_WORDS = frozenset({"h.no.", "h.no", "flat", "plot", "house", "apt", "door", "no."})
 
 
@@ -1122,12 +1165,7 @@ def _clean_chunk(chunk: str) -> str:
         rest = words[i:]
         if word[0].isdigit() or word.lower() in _ADDRESS_START_WORDS:
             return " ".join(rest)
-        if all(w[0].isupper() or w[0].isdigit() for w in rest) and word.lower() not in {
-            "lives",
-            "resides",
-            "patient",
-            "address",
-        }:
+        if all(w[0].isupper() or w[0].isdigit() for w in rest) and word.lower() not in _ADDRESS_LEAD_INS:
             return " ".join(rest)
     return ""
 

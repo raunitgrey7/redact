@@ -142,3 +142,33 @@ def test_rule_sources_are_named(rules, sample_note: str) -> None:
     spans = rules.detect(sample_note)
     assert spans and all(s.source.startswith("rule:") for s in spans)
     assert len({(s.start, s.end, s.category) for s in spans}) == len(spans)
+
+
+@pytest.mark.parametrize(
+    ("text", "fragment"),
+    [
+        ("Dr. Jessica Ward\nNeurology\nReg. No. 25956", "Jessica Ward"),
+        ("reviewed with Dr. Arthur Ward: bilateral effusion", "Arthur Ward"),
+        ("Pt A. S. Chatterjee, MRN MR817482771", "A. S. Chatterjee"),
+        ("follow up with Dr. Sakshi\nBose.\nNext visit in March", "Sakshi\nBose"),
+        ("This is to certify that Arthur Moore, aged 63 years", "Arthur Moore"),
+        ("PMJAY-WB-7640144543.\nDr. Ashwin Roy, Endocrinology\nTata Memorial Hospital", "Ashwin Roy"),
+        ("DR. SHOBHA RASTOGI, ORTHOPAEDICS\nNARAYANA HEALTH CITY", "SHOBHA RASTOGI"),
+        ("Mr Ward was seen in clinic", "Ward"),
+    ],
+)
+def test_name_rule_regressions(rules, text: str, fragment: str) -> None:
+    assert found(rules, text, Category.NAME, fragment), [
+        (text[s.start : s.end], str(s.category)) for s in rules.detect(text)
+    ]
+
+
+def test_ambiguous_surname_followed_by_number_is_not_a_name(rules) -> None:
+    text = "Report to Ward 7, bed 12 between 9 and 11 am"
+    assert not [s for s in rules.detect(text) if s.category is Category.NAME and s.confidence >= 0.5]
+
+
+def test_zip_anchor_needs_a_real_state_code(rules) -> None:
+    text = "LIVES AT 14, GANDHI NAGAR, KARNAL. CAN BE REACHED ON 67548 70133."
+    addresses = [text[s.start : s.end] for s in rules.detect(text) if s.category is Category.ADDRESS]
+    assert addresses == ["14, GANDHI NAGAR, KARNAL"]
