@@ -14,9 +14,9 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-      - name: Install Python 3.13 and dependencies
+      - name: Install Python 3.12 and dependencies
         run: |
-          uv python install 3.13
+          uv python install 3.12
           uv sync --extra spacy
       - name: Lint
         run: |

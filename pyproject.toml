@@ -3,7 +3,7 @@ name = "redact"
 version = "0.1.0"
 description = "Clinical text de-identification: rules, CRF and spaCy ensemble with surrogate replacement, strict mode and a measured benchmark"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [{ name = "Raunit Kumar Thakur" }]
 dependencies = [
@@ -46,7 +46,7 @@ build-backend = "uv_build"
 
 [tool.ruff]
 line-length = 110
-target-version = "py313"
+target-version = "py312"
 src = ["src", "tests"]
 
 [tool.ruff.lint]

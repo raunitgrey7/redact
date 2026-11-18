@@ -79,7 +79,7 @@ make serve     # API and dashboard at http://127.0.0.1:8000
 
 `make lint` runs ruff, `make check` runs the benchmark with the CI quality gates in
 `benchmarks/thresholds.json`, and `make docker-build` builds the image. Requirements: `uv` (it
-installs Python 3.13). spaCy and `en_core_web_sm` are installed as an optional extra and are off at
+installs Python 3.12; any Python 3.12 or newer works). spaCy and `en_core_web_sm` are installed as an optional extra and are off at
 runtime unless `REDACT_USE_SPACY=1`; the benchmark measures them in their own rows.
 
 ## Using it
