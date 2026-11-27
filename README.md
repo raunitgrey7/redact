@@ -11,6 +11,8 @@ trades a measured amount of over-redaction for coverage. The benchmark reports s
 recall, leakage and over-redaction for each HIPAA identifier category. Everything runs on a laptop
 CPU with no API key and no network.
 
+![The redact dashboard: note input, detected spans and the held-out benchmark table](docs/dashboard.png)
+
 ## What it does
 
 Input (`note.txt`):
