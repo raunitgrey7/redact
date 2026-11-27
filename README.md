@@ -1,5 +1,8 @@
 # redact
 
+[![ci](https://github.com/raunitgrey7/redact/actions/workflows/ci.yml/badge.svg)](https://github.com/raunitgrey7/redact/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Clinical text de-identification for Indian and Western hospital notes. A rules engine (regular
 expressions, check digits, dictionaries) and a CRF sequence model trained on a seeded synthetic corpus
 are fused with per-category confidence; an optional spaCy detector is measured alongside. Detected
@@ -70,7 +73,7 @@ it, and the known gaps: [REPORT.md](REPORT.md).
 ## Quickstart
 
 ```
-cd ~/forge/redact
+git clone https://github.com/raunitgrey7/redact.git && cd redact
 make setup     # uv sync, build the corpus, train the CRF, tune thresholds on dev
 make test      # pytest
 make bench     # held-out evaluation; writes benchmarks/results.json and RESULTS.md, refreshes this README

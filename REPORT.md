@@ -226,9 +226,8 @@ make lint test bench  144.00s user 1.08s system 92% cpu 2:36.27 total
   (measured on the test split with the shipped model), so OCR damage is the main remaining weakness.
 - Day and month order of a numeric date is inferred per note; the inference was wrong for 4 of the
   236 test notes with numeric dates, and 12 of 2216 date intervals were not preserved.
-- The CI workflow has not run on GitHub, because nothing was pushed; its steps (lint, tests, training,
-  benchmark gate) were run locally on macOS. The Docker build ran training on Linux aarch64, but the
-  benchmark itself has only been run on macOS.
+- The published numbers were measured on macOS. CI on GitHub Actions runs lint, the tests, training and
+  the benchmark gate on Linux on every push, and the Docker build ran training on Linux aarch64.
 - The Docker image leaves out spaCy, so `REDACT_USE_SPACY=1` has no effect inside it.
 - pytest prints one deprecation warning from `fastapi.testclient` (Starlette recommends `httpx2`);
   it does not affect results.
